@@ -11,6 +11,7 @@
   let activeOrder = null;
   let cachedConfig = null;
   let serverCancelUnsupported = false;
+  let selectedPayChannel = 'wechat';
   const recentRefreshAt = new Map();
 
   async function api(path, init = {}) {
@@ -117,6 +118,13 @@
     } catch (_) {
       return '';
     }
+  }
+
+  function canCancelUnclaimedOrder(order) {
+    if (!order) return false;
+    if (['paid', 'cancelled', 'pending_review', 'paid_awaiting_stock'].includes(order.status)) return false;
+    if (order.receipt_claim_status === 'pending' || order.receipt_claim_status === 'confirmed') return false;
+    return true;
   }
 
   function remainingSeconds(order) {
@@ -294,13 +302,100 @@
     return order;
   }
 
-  function appendQrBlock(content, order, cashier, allowQr) {
-    const qrMime = order.image_mime || 'image/png';
-    if (allowQr && order.qrcode_base64 && ['image/png', 'image/jpeg'].includes(qrMime)) {
+  function openQrZoom(imgSrc, labelText) {
+    const zoom = document.createElement('dialog');
+    zoom.className = 'checkout-dialog checkout-dialog--zoom';
+    const wrap = document.createElement('div');
+    wrap.className = 'checkout-dialog__body';
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'checkout-dialog__refresh';
+    closeBtn.textContent = '关闭放大预览';
+    closeBtn.addEventListener('click', () => zoom.close());
+    const pic = document.createElement('img');
+    pic.src = imgSrc;
+    pic.alt = labelText || '高清收款码预览';
+    pic.style.maxWidth = 'min(420px, 86vw)';
+    pic.style.height = 'auto';
+    pic.style.borderRadius = '12px';
+    wrap.append(pic, closeBtn);
+    zoom.append(wrap);
+    zoom.addEventListener('close', () => zoom.remove());
+    document.body.append(zoom);
+    if (typeof zoom.showModal === 'function') zoom.showModal();
+  }
+
+  function appendQrBlock(content, order, cashier, allowQr, onChannelChange) {
+    const wxB64 = order.wechat_qrcode_base64 || order.qrcode_base64 || '';
+    const wxMime = order.wechat_image_mime || order.image_mime || 'image/png';
+    const aliB64 = order.alipay_qrcode_base64 || '';
+    const aliMime = order.alipay_image_mime || 'image/jpeg';
+    const isOperatingDual = order.payment_channel === 'free_receipt' && wxB64 && ['image/png', 'image/jpeg'].includes(wxMime);
+
+    if (allowQr && isOperatingDual) {
+      const hasAlipay = Boolean(aliB64 && ['image/png', 'image/jpeg'].includes(aliMime));
+      if (!hasAlipay) selectedPayChannel = 'wechat';
+
+      if (hasAlipay) {
+        const tabs = document.createElement('div');
+        tabs.className = 'checkout-dialog__paytabs';
+        tabs.setAttribute('role', 'tablist');
+
+        const wxTab = document.createElement('button');
+        wxTab.type = 'button';
+        wxTab.className = 'checkout-dialog__paytab checkout-dialog__paytab--wechat';
+        wxTab.textContent = '微信扫码支付（推荐）';
+
+        const aliTab = document.createElement('button');
+        aliTab.type = 'button';
+        aliTab.className = 'checkout-dialog__paytab checkout-dialog__paytab--alipay';
+        aliTab.textContent = '支付宝（支持花呗）';
+
+        tabs.append(wxTab, aliTab);
+        content.append(tabs);
+
+        const image = document.createElement('img');
+        image.className = 'checkout-dialog__qr checkout-dialog__qr--operating';
+        image.title = '点击可放大查看收款码';
+        content.append(image);
+
+        const applyChannel = (ch) => {
+          selectedPayChannel = ch;
+          const isAli = ch === 'alipay';
+          wxTab.classList.toggle('is-active', !isAli);
+          aliTab.classList.toggle('is-active', isAli);
+          wxTab.setAttribute('aria-selected', String(!isAli));
+          aliTab.setAttribute('aria-selected', String(isAli));
+          image.src = isAli
+            ? ('data:' + aliMime + ';base64,' + aliB64)
+            : ('data:' + wxMime + ';base64,' + wxB64);
+          image.alt = isAli ? '支付宝官方经营收款码' : '微信支付官方经营收款码';
+          if (typeof onChannelChange === 'function') onChannelChange(ch);
+        };
+
+        wxTab.addEventListener('click', () => applyChannel('wechat'));
+        aliTab.addEventListener('click', () => applyChannel('alipay'));
+        image.addEventListener('click', () => openQrZoom(image.src, image.alt));
+        applyChannel(selectedPayChannel === 'alipay' ? 'alipay' : 'wechat');
+        return true;
+      }
+
+      const image = document.createElement('img');
+      image.className = 'checkout-dialog__qr checkout-dialog__qr--operating';
+      image.alt = '微信支付经营收款码';
+      image.title = '点击可放大查看收款码';
+      image.src = 'data:' + wxMime + ';base64,' + wxB64;
+      image.addEventListener('click', () => openQrZoom(image.src, image.alt));
+      content.append(image);
+      if (typeof onChannelChange === 'function') onChannelChange('wechat');
+      return true;
+    }
+
+    if (allowQr && wxB64 && ['image/png', 'image/jpeg'].includes(wxMime)) {
       const image = document.createElement('img');
       image.className = 'checkout-dialog__qr';
       image.alt = '本订单付款二维码';
-      image.src = 'data:' + qrMime + ';base64,' + order.qrcode_base64;
+      image.src = 'data:' + wxMime + ';base64,' + wxB64;
       content.append(image);
       return true;
     }
@@ -361,19 +456,22 @@
     form.className = 'checkout-dialog__claim';
     const input = document.createElement('input');
     input.type = 'text';
-    input.placeholder = '输入微信交易单号后六位或完整单号';
+    input.dataset.claimInput = '1';
+    input.placeholder = selectedPayChannel === 'alipay'
+      ? '若数秒未自动跳转，可填支付宝订单号后 6 位加速核对'
+      : '若数秒未自动跳转，可填微信交易单号后 6 位加速核对';
     input.maxLength = 200;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'checkout-dialog__refresh';
     const submitted = order.receipt_claim_status === 'pending' || order.status === 'pending_review';
-    btn.textContent = submitted ? '参考号已提交 · 等待核对' : '已扫码？提交单号加速核对';
+    btn.textContent = submitted ? '付款单号已提交 · 自动查账中' : '已扫码付款？提交单号后 6 位加速核对';
     input.disabled = submitted;
     btn.disabled = submitted;
     btn.addEventListener('click', async () => {
       const ref = input.value.trim();
       if (ref.length < 4) {
-        statusEl.textContent = '请填写 4 位以上的微信交易单号或付款参考号。';
+        statusEl.textContent = '请填写至少后 4–6 位微信或支付宝账单单号。';
         return;
       }
       btn.disabled = true;
@@ -383,6 +481,7 @@
           body: JSON.stringify({ transaction_reference: ref })
         });
         renderOrder(sku, updated, extra);
+        startPolling(sku, updated, extra);
       } catch (err) {
         statusEl.textContent = err.message;
         btn.disabled = false;
@@ -390,6 +489,7 @@
     });
     form.append(input, btn);
     content.append(form);
+    return input;
   }
 
   function startCountdown(order, timerEl, onWindowEnd) {
@@ -401,7 +501,7 @@
       const left = remainingSeconds(order);
       if (left === null) return;
       if (left <= 0) {
-        timerEl.textContent = '已满 5 分钟（00:00），正在自动切换新单…';
+        timerEl.textContent = '已满 5 分钟（00:00），正在刷新订单状态…';
         stopCountdown();
         if (!fired && typeof onWindowEnd === 'function') {
           fired = true;
@@ -409,14 +509,14 @@
         }
         return;
       }
-      timerEl.textContent = '5 分钟有效 · 到期自动切换还剩 ' + formatDuration(left);
+      timerEl.textContent = '5 分钟有效 · 剩余 ' + formatDuration(left);
     };
     update();
     countdownTimer = window.setInterval(update, 1000);
   }
 
   async function abandonAndRecreate(targetSku, accountId, stuckOrder, statusEl, contentEl) {
-    setModalAlert(contentEl, statusEl, '正在向支付通道核对原单是否未付款…');
+    setModalAlert(contentEl, statusEl, '正在核对原订单状态…');
     const refreshed = await tryRefreshOrder(stuckOrder.id, true);
     const current = refreshed && !refreshed._refreshError && !refreshed._skippedCooldown ? refreshed : stuckOrder;
     if (current.status === 'paid') {
@@ -425,7 +525,7 @@
     }
 
     if (current.status !== 'cancelled') {
-      setModalAlert(contentEl, statusEl, '确认未付款，正在关闭原单并准备新二维码…');
+      setModalAlert(contentEl, statusEl, '确认未付款，正在关闭原单并切换新收款码…');
       const cancelRes = await tryCancelOrder(
         current.id,
         targetSku !== current.sku ? 'switch_sku' : 'recreate_expired',
@@ -439,11 +539,11 @@
         if (cancelRes.unsupported) {
           const left = remainingSeconds(current);
           const tip = left !== null && left > 0
-            ? '当前后台（api.tboxapp.top）暂未更新主动关单接口（/cancel 返回 404），因此还无法提前作废未付单，需等待这单倒计时结束并在服务端升级后自动出新码。'
-            : '原单已超过 5 分钟，但当前线上后台（api.tboxapp.top）尚未更新自动关单补丁（/cancel 返回 404），后台仍在锁定旧单不让建新单，需先更新服务端。';
+            ? '当前后台暂未启用提前关单接口，请先完成当前订单或等待 5 分钟倒计时结束。'
+            : '原单已满 5 分钟，请等待服务端升级生效后重试。';
           setModalAlert(contentEl, statusEl, tip);
         } else {
-          setModalAlert(contentEl, statusEl, cancelRes.error?.message || '原订单关闭前核验暂未成功，请点下方核对到账状态。');
+          setModalAlert(contentEl, statusEl, cancelRes.error?.message || '原订单关闭前核验暂未成功，请点下方刷新状态。');
         }
         return false;
       }
@@ -451,7 +551,7 @@
 
     clearAccountSessionKeys(accountId);
     const freshOrder = await createFreshOrder(accountId, targetSku, true);
-    renderOrder(targetSku, freshOrder, { accountId, targetSku, customNotice: '已自动关闭未付款旧单，并为你切换出全新付款二维码：' });
+    renderOrder(targetSku, freshOrder, { accountId, targetSku, customNotice: '已关闭未付款旧单，已为你切换至「' + titleFor(targetSku) + '」：' });
     startPolling(targetSku, freshOrder, { accountId, targetSku });
     return true;
   }
@@ -486,7 +586,7 @@
     if (order.status === 'pending' && payCents !== Number(order.amount_cents || 0)) {
       const floatNote = document.createElement('p');
       floatNote.className = 'checkout-dialog__notice';
-      floatNote.textContent = '防撞单核账提示：本单请严格按上方实付金额 ' + money(payCents) + ' 输入付款（勿多付或少付 1 分钱，以便系统 5 秒内自动识别发卡）。';
+      floatNote.textContent = '唯一核账提示：当前多人同时下单，本单请严格按实付金额 ' + money(payCents) + ' 输入付款（勿整数凑整，以便系统数秒内自动识别发卡）。';
       content.append(floatNote);
     }
 
@@ -525,29 +625,48 @@
         });
       }
 
-      const hasQr = appendQrBlock(content, order, cashier, true);
+      const hint = document.createElement('p');
+      hint.className = 'checkout-dialog__hint';
+      let claimInputEl = null;
+
+      const updateChannelHint = (ch) => {
+        if (isFreeReceipt) {
+          hint.textContent = ch === 'alipay'
+            ? '请用支付宝「扫一扫」识别上方经营码（支持花呗 / 信用卡），输入实付金额 ' + money(payCents) + ' 完成付款（商户：提示盒）。'
+            : '请用微信「扫一扫」识别上方经营码，输入实付金额 ' + money(payCents) + ' 完成付款（商户：财富广场烟酒店）。';
+          if (claimInputEl) {
+            claimInputEl.placeholder = ch === 'alipay'
+              ? '若数秒未自动跳转，可填支付宝订单号后 6 位加速核对'
+              : '若数秒未自动跳转，可填微信交易单号后 6 位加速核对';
+          }
+        }
+      };
+
+      const hasQr = appendQrBlock(content, order, cashier, true, updateChannelHint);
       if (hasQr) {
-        const hint = document.createElement('p');
-        hint.className = 'checkout-dialog__hint';
-        hint.textContent = order.native_qr
-          ? '打开手机微信「扫一扫」识别上方原生收款码，输入实付金额 ' + money(payCents) + ' 即可付款（无需跳外部网页，付完约 5 秒自动发卡）。'
-          : order.qrcode_base64
-          ? '请用微信扫一扫上方二维码完成支付，金额以 ' + money(payCents) + ' 为准，到账后自动刷新。'
-          : '用手机微信 / 支付宝 / 系统相机扫一扫上方二维码即可支付。';
+        if (!isFreeReceipt) {
+          hint.textContent = order.native_qr
+            ? '打开手机微信「扫一扫」识别上方原生收款码，输入实付金额 ' + money(payCents) + ' 即可付款。'
+            : order.qrcode_base64
+            ? '请用微信或支付宝扫一扫上方二维码完成支付，金额以 ' + money(payCents) + ' 为准。'
+            : '用手机微信 / 支付宝扫一扫上方二维码即可支付。';
+        }
         content.append(hint);
       }
       if (cashier) appendCashierExtras(content, cashier);
-      if (isFreeReceipt) appendReceiptClaimForm(content, resolvedSku, order, statusEl, options);
+      if (isFreeReceipt) {
+        claimInputEl = appendReceiptClaimForm(content, resolvedSku, order, statusEl, options);
+      }
 
-      if (accountId && targetSku && resolvedSku !== targetSku && !isFreeReceipt) {
+      if (accountId && targetSku && resolvedSku !== targetSku && canCancelUnclaimedOrder(order)) {
         const switchBtn = document.createElement('button');
         switchBtn.type = 'button';
         switchBtn.className = 'checkout-dialog__abandon';
-        const switchLabel = '放弃这笔未付订单，改买「' + titleFor(targetSku) + '」';
+        const switchLabel = '尚未扫码付款 · 放弃原单改买「' + titleFor(targetSku) + '」';
         switchBtn.textContent = switchLabel;
         switchBtn.addEventListener('click', async () => {
           switchBtn.disabled = true;
-          switchBtn.textContent = '正在核对并切换下单…';
+          switchBtn.textContent = '正在切换套餐…';
           try {
             await abandonAndRecreate(targetSku, accountId, order, statusEl, content);
           } catch (err) {
@@ -563,26 +682,52 @@
       }
 
       statusEl.textContent = hasQr
-        ? '二维码有效，扫完付款后每 5 秒自动查账；过 5 分钟未付将尝试自动切换新单。'
+        ? '零手续费官方经营码有效 · 付款后每 4 秒自动查账（点击二维码可放大）。'
         : '订单已创建，收银台地址正在返回中，请点下方「刷新订单状态」。';
+    } else if (effectiveStatus === 'pending_review') {
+      const waitMsg = document.createElement('p');
+      waitMsg.className = 'checkout-dialog__hint';
+      waitMsg.textContent = '已登记你的付款单号，系统正在核对收款流水并自动发放时长授权（每 4 秒自动刷新，请勿重复扫码付款）。';
+      content.append(waitMsg);
+      appendReceiptClaimForm(content, resolvedSku, order, statusEl, options);
+      statusEl.textContent = '核对到账中（单号 ' + order.id + '），确认后将自动显示授权码…';
     } else if (effectiveStatus === 'expired') {
       stopPolling();
       clearSkuSessionKey(resolvedSku);
       const warn = document.createElement('p');
       warn.className = 'checkout-dialog__hint';
       warn.textContent = isFreeReceipt
-        ? '该收款窗口已过 5 分钟有效期。若尚未扫码付款，点下方延长付款窗口；若已付款请填写交易单号核验。'
-        : '这笔原订单已超过 5 分钟有效窗口。若确认未扣款，点下方重新关闭旧单并生成新二维码；若刚付过款，先点「我已付款 · 立即核对到账」。';
+        ? '该收款窗口已满 5 分钟。若尚未扫码付款，可延长本单窗口或改买新套餐；若刚才已付款，请直接填写下方账单单号核验。'
+        : '这笔原订单已超过 5 分钟有效窗口。若确认未扣款，点下方关闭旧单并生成新二维码；若刚付过款，先点「我已付款 · 立即核对到账」。';
       content.append(warn);
 
       if (isFreeReceipt) {
+        if (targetSku && targetSku !== resolvedSku && canCancelUnclaimedOrder(order)) {
+          const switchExpiredBtn = document.createElement('button');
+          switchExpiredBtn.type = 'button';
+          switchExpiredBtn.className = 'button checkout-dialog__link';
+          const swLabel = '尚未付款 · 关闭旧单并购买「' + titleFor(targetSku) + '」';
+          switchExpiredBtn.textContent = swLabel;
+          switchExpiredBtn.addEventListener('click', async () => {
+            switchExpiredBtn.disabled = true;
+            try {
+              const acct = accountId || (await readSession())?.account_id;
+              if (!acct) throw new Error('登录状态已过期，请先重新登录。');
+              await abandonAndRecreate(targetSku, acct, order, statusEl, content);
+            } catch (err) {
+              statusEl.textContent = err.message;
+              switchExpiredBtn.disabled = false;
+            }
+          });
+          content.append(switchExpiredBtn);
+        }
         const resumeBtn = document.createElement('button');
         resumeBtn.type = 'button';
         resumeBtn.className = 'button checkout-dialog__link';
-        resumeBtn.textContent = '我尚未付款 · 重新生成二维码';
+        resumeBtn.textContent = '我尚未付款 · 重新展示收款码';
         resumeBtn.addEventListener('click', async () => {
           resumeBtn.disabled = true;
-          resumeBtn.textContent = '正在延长付款窗口…';
+          resumeBtn.textContent = '正在恢复收款窗口…';
           try {
             const updated = await api('/account/api/orders/' + encodeURIComponent(order.id) + '/resume-payment', {
               method: 'POST',
@@ -595,7 +740,7 @@
           } finally {
             if (resumeBtn.isConnected) {
               resumeBtn.disabled = false;
-              resumeBtn.textContent = '我尚未付款 · 重新生成二维码';
+              resumeBtn.textContent = '我尚未付款 · 重新展示收款码';
             }
           }
         });
@@ -626,12 +771,12 @@
         content.append(recreateBtn);
       }
       if (!customNotice) {
-        statusEl.textContent = '重开前会先向支付通道核实这笔单确实没扣款，防止重复下单。';
+        statusEl.textContent = '如已扫码扣款请勿重复支付，提交账单单号即可核验发卡。';
       }
     } else if (effectiveStatus === 'payment_unknown') {
       const hint = document.createElement('p');
       hint.className = 'checkout-dialog__hint';
-      hint.textContent = '正在向上游收银台核对订单状态。如果你刚才已完成付款，请勿重复扫码，等待几秒或点「我已付款 · 立即核对到账」。';
+      hint.textContent = '正在核对订单状态。如果你刚才已完成付款，请勿重复扫码，等待几秒或点「我已付款 · 立即核对到账」。';
       content.append(hint);
 
       if (order.qrcode_base64 || cashier) {
@@ -667,12 +812,12 @@
       stopTimers();
     } else if (effectiveStatus === 'cancelled') {
       clearSkuSessionKey(resolvedSku);
-      titleEl.textContent = '原订单已超时或取消';
-      statusEl.textContent = '该未付款原订单已彻底关闭（未扣款），可以直接点下方按钮重新下单付款。';
+      titleEl.textContent = '原订单已关闭';
+      statusEl.textContent = '该未付款原订单已安全关闭（未扣款），可直接点击下方按钮重新生成收款码。';
       const retryBtn = document.createElement('button');
       retryBtn.type = 'button';
       retryBtn.className = 'button checkout-dialog__link';
-      const retryLabel = '重新购买「' + titleFor(targetSku) + '」生成新二维码';
+      const retryLabel = '购买「' + titleFor(targetSku) + '」生成新收款码';
       retryBtn.textContent = retryLabel;
       retryBtn.addEventListener('click', async () => {
         retryBtn.disabled = true;
@@ -711,7 +856,7 @@
           const updated = await api('/account/api/orders/' + encodeURIComponent(order.id) + '/refresh', { method: 'POST', body: '{}' });
           recentRefreshAt.set(order.id, Date.now());
           renderOrder(resolvedSku, updated, options);
-          if (updated.status === 'pending' && !isOrderWindowEnded(updated)) {
+          if (['pending', 'pending_review', 'payment_unknown', 'paid_awaiting_stock'].includes(updated.status) && !isOrderWindowEnded(updated)) {
             startPolling(resolvedSku, updated, options);
           }
         } catch (error) {
@@ -732,10 +877,10 @@
 
   function startPolling(sku, order, options = {}) {
     stopPolling();
-    if (!['pending', 'payment_unknown', 'paid_awaiting_stock'].includes(order.status)) return;
+    if (!['pending', 'pending_review', 'payment_unknown', 'paid_awaiting_stock'].includes(order.status)) return;
     if (order.status === 'pending' && isOrderWindowEnded(order)) return;
     let attempts = 0;
-    const maxAttempts = order.status === 'pending' ? 60 : 12;
+    const maxAttempts = order.status === 'pending_review' ? 90 : (order.status === 'pending' ? 75 : 15);
     pollTimer = window.setInterval(async () => {
       if (!modal?.open || !activeOrder || activeOrder.id !== order.id || attempts >= maxAttempts) {
         stopPolling();
@@ -747,12 +892,12 @@
         recentRefreshAt.set(order.id, Date.now());
         if (updated.status !== activeOrder?.status || updated.qrcode_base64 !== activeOrder?.qrcode_base64 || updated.cashier_url !== activeOrder?.cashier_url) {
           renderOrder(sku, updated, options);
-          if (!['pending', 'payment_unknown', 'paid_awaiting_stock'].includes(updated.status) || isOrderWindowEnded(updated)) {
+          if (!['pending', 'pending_review', 'payment_unknown', 'paid_awaiting_stock'].includes(updated.status) || (updated.status === 'pending' && isOrderWindowEnded(updated))) {
             stopPolling();
           }
         }
       } catch (_) {}
-    }, 5000);
+    }, 5200);
   }
 
   function findLiveOrder(ordersList, targetSku) {
@@ -783,7 +928,7 @@
     const current = refreshed && !refreshed._refreshError && !refreshed._skippedCooldown ? refreshed : latestEnded;
     if (current.status === 'paid') return { paidOrder: current };
 
-    if (current.status !== 'cancelled' && current.payment_channel !== 'free_receipt') {
+    if (canCancelUnclaimedOrder(current)) {
       const cancelRes = await tryCancelOrder(current.id, 'auto_close_expired', false);
       if (cancelRes.order?.status === 'paid') return { paidOrder: cancelRes.order };
     }
@@ -820,7 +965,7 @@
     link.dataset.checkoutBusy = 'true';
     link.setAttribute('aria-busy', 'true');
     const originalText = link.textContent;
-    link.textContent = '正在准备二维码…';
+    link.textContent = '正在准备收款码…';
     let accountId = '';
 
     try {
@@ -886,7 +1031,7 @@
         try {
           const freshData = await api('/account/api/orders');
           let stuck = findAnyBlockingOrder(freshData?.orders);
-          if (stuck && isOrderWindowEnded(stuck) && stuck.payment_channel !== 'free_receipt') {
+          if (stuck && isOrderWindowEnded(stuck) && canCancelUnclaimedOrder(stuck)) {
             const refreshed = await tryRefreshOrder(stuck.id, true);
             const afterRefresh = refreshed && !refreshed._refreshError && !refreshed._skippedCooldown ? refreshed : stuck;
             if (afterRefresh.status === 'paid') {
@@ -896,7 +1041,7 @@
             const cancelRes = await tryCancelOrder(afterRefresh.id, 'auto_close_409', false);
             if (cancelRes.cancelled && accountId) {
               const newOrder = await createFreshOrder(accountId, sku, true);
-              renderOrder(sku, newOrder, { accountId, targetSku: sku, customNotice: '原 5 分钟超时订单已自动关闭，已为你生成全新二维码：' });
+              renderOrder(sku, newOrder, { accountId, targetSku: sku, customNotice: '原 5 分钟超时未付订单已自动关闭，已为你生成全新收款码：' });
               startPolling(sku, newOrder, { accountId, targetSku: sku });
               return;
             }
@@ -908,11 +1053,11 @@
             const sameSku = stuck.sku === sku;
             let notice = '';
             if (ended) {
-              notice = '旧订单（' + titleFor(stuck.sku) + '）已超过 5 分钟有效期，但当前服务器（api.tboxapp.top）尚未更新自动关单接口，暂时拦住了新下单：';
+              notice = '旧订单（' + titleFor(stuck.sku) + '）已满 5 分钟有效期，若尚未付款可关闭后重开，若已付款请提交单号核验：';
             } else if (sameSku) {
-              notice = '为你接回正在 5 分钟有效期内的原订单，手机扫下方二维码即可直接付款：';
+              notice = '为你接回正在 5 分钟有效期内的原订单，手机扫下方收款码即可直接付款：';
             } else {
-              notice = '你账户下还有一笔「' + titleFor(stuck.sku) + '」尚在 5 分钟倒计时中。你可以直接扫码完成，或点下方放弃原单改买「' + titleFor(sku) + '」（超时满 5 分钟将自动切换）：';
+              notice = '你账户下有一笔「' + titleFor(stuck.sku) + '」尚在 5 分钟有效期内。你可以直接扫码完成，或点下方放弃原单改买「' + titleFor(sku) + '」：';
             }
             renderOrder(stuck.sku || sku, stuck, { accountId, targetSku: sku, customNotice: notice });
             startPolling(stuck.sku || sku, stuck, { accountId, targetSku: sku });
