@@ -458,36 +458,71 @@
     input.type = 'text';
     input.dataset.claimInput = '1';
     input.placeholder = selectedPayChannel === 'alipay'
-      ? '若数秒未自动跳转，可填支付宝订单号后 6 位加速核对'
-      : '若数秒未自动跳转，可填微信交易单号后 6 位加速核对';
+      ? '付款后粘贴支付宝账单 28 位订单号，1 秒自动开通'
+      : '付款后粘贴微信账单 28 位交易单号，1 秒自动开通';
     input.maxLength = 200;
+
+    const btnRow = document.createElement('div');
+    btnRow.className = 'checkout-dialog__subactions';
+    btnRow.style.width = '100%';
+
+    const pasteBtn = document.createElement('button');
+    pasteBtn.type = 'button';
+    pasteBtn.className = 'checkout-dialog__subbtn';
+    pasteBtn.textContent = '一键粘贴单号';
+
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'checkout-dialog__refresh';
+    btn.style.flex = '1';
     const submitted = order.receipt_claim_status === 'pending' || order.status === 'pending_review';
-    btn.textContent = submitted ? '付款单号已提交 · 自动查账中' : '已扫码付款？提交单号后 6 位加速核对';
+    btn.textContent = submitted ? '单号已提交 · 正在核验' : '已付款 · 提交单号立即开通';
     input.disabled = submitted;
     btn.disabled = submitted;
-    btn.addEventListener('click', async () => {
+    pasteBtn.disabled = submitted;
+
+    const doSubmit = async () => {
       const ref = input.value.trim();
       if (ref.length < 4) {
-        statusEl.textContent = '请填写至少后 4–6 位微信或支付宝账单单号。';
+        statusEl.textContent = '请在手机微信或支付宝账单详情点「复制交易单号」，粘贴完整 28 位单号即可秒开通。';
         return;
       }
       btn.disabled = true;
+      pasteBtn.disabled = true;
       try {
         const updated = await api('/account/api/orders/' + encodeURIComponent(order.id) + '/receipt-claim', {
           method: 'POST',
           body: JSON.stringify({ transaction_reference: ref })
         });
         renderOrder(sku, updated, extra);
-        startPolling(sku, updated, extra);
+        if (updated.status !== 'paid') {
+          startPolling(sku, updated, extra);
+        }
       } catch (err) {
         statusEl.textContent = err.message;
         btn.disabled = false;
+        pasteBtn.disabled = false;
+      }
+    };
+
+    pasteBtn.addEventListener('click', async () => {
+      try {
+        const clip = (await navigator.clipboard.readText()).trim();
+        if (clip) {
+          input.value = clip;
+          if (/^\d{28,32}$/.test(clip.replace(/[\s-]/g, ''))) {
+            await doSubmit();
+            return;
+          }
+        }
+      } catch (_) {
+        input.focus();
       }
     });
-    form.append(input, btn);
+
+    btn.addEventListener('click', doSubmit);
+    btnRow.append(pasteBtn, btn);
+    form.append(input, btnRow);
     content.append(form);
     return input;
   }
@@ -632,12 +667,12 @@
       const updateChannelHint = (ch) => {
         if (isFreeReceipt) {
           hint.textContent = ch === 'alipay'
-            ? '请用支付宝「扫一扫」识别上方经营码（支持花呗 / 信用卡），输入实付金额 ' + money(payCents) + ' 完成付款（商户：提示盒）。'
-            : '请用微信「扫一扫」识别上方经营码，输入实付金额 ' + money(payCents) + ' 完成付款（商户：财富广场烟酒店）。';
+            ? '1. 支付宝扫码（支持花呗/信用卡）付 ' + money(payCents) + '（商户：提示盒） → 2. 复制账单 28 位订单号粘贴提交，1 秒自动发卡。'
+            : '1. 微信扫码付 ' + money(payCents) + '（商户：财富广场烟酒店） → 2. 复制账单 28 位交易单号粘贴提交，1 秒自动发卡。';
           if (claimInputEl) {
             claimInputEl.placeholder = ch === 'alipay'
-              ? '若数秒未自动跳转，可填支付宝订单号后 6 位加速核对'
-              : '若数秒未自动跳转，可填微信交易单号后 6 位加速核对';
+              ? '付款后粘贴支付宝账单 28 位订单号，1 秒自动开通'
+              : '付款后粘贴微信账单 28 位交易单号，1 秒自动开通';
           }
         }
       };
