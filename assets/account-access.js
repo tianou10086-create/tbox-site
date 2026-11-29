@@ -152,3 +152,4 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) void check(); });
   void check();
 })();
+// TBOX release cache marker: 20261129-v023

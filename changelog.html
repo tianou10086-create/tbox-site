@@ -17,8 +17,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://tboxapp.top/changelog.html">
 <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/launch-20261110.css?v=20261116-time-v6">
-<script defer src="assets/account-access.js?v=20261128-v022"></script>
+<link rel="stylesheet" href="assets/launch-20261110.css?v=20261129-v023">
+<script defer src="assets/account-access.js?v=20261129-v023"></script>
 <link rel="stylesheet" href="assets/editorial-system.css?v=20261119-ed1">
 <style>
 .cl-meta{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -70,6 +70,7 @@
 
   <div class="guide-layout">
     <nav class="section-jump" aria-label="版本目录">
+      <a href="#v0-2-3">v0.2.3（零阻塞丝滑交互）</a>
       <a href="#v0-2-2">v0.2.2（防拍与流畅度）</a>
       <a href="#v0-2-0">v0.2.0（速度与预分析）</a>
       <a href="#v0-1-113">v0.1.113</a>
@@ -78,6 +79,19 @@
     </nav>
 
     <div class="guide-content">
+<section class="prose-section" id="v0-2-3">
+  <div class="cl-meta">
+    <h2>v0.2.3</h2>
+    <time datetime="2026-11-29">2026-11-29</time>
+  </div>
+  <p class="cl-sub">爱奇艺级零阻塞丝滑交互重构</p>
+  <ul>
+    <li>主循环提速 16 倍，首屏与连续交互保持稳定响应。</li>
+    <li>全导航秒切，页面切换不再等待阻塞式磁盘操作。</li>
+    <li>浮窗零磁盘阻塞，跨线程安全加固，降低并发切换下的卡顿与竞态风险。</li>
+  </ul>
+</section>
+
       <section class="prose-section" id="v0-2-2">
         <div class="cl-meta">
           <h2>v0.2.2</h2>
@@ -190,7 +204,7 @@
   <small>© 2026 TBOX</small>
 </footer>
 
-<script src="assets/config.js?v=20261128-v022"></script>
-<script defer src="assets/launch-20261110.js?v=20261126-ed2"></script>
+<script src="assets/config.js?v=20261129-v023"></script>
+<script defer src="assets/launch-20261110.js?v=20261129-v023"></script>
 </body>
 </html>
