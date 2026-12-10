@@ -1,59 +1,64 @@
 <!doctype html>
-<html lang="zh-CN" data-type="software">
+<html lang="en" data-page-lang="en" data-type="software">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TBOX｜Windows 面试与笔试桌面提词器（不进屏幕共享）</title>
-<meta name="description" content="视频面试不卡壳、在线笔试不切屏：TBOX 将桌面提词浮窗排除在系统屏幕捕获之外，直采电脑系统声音并结合简历实时出词，先花 ¥0.10 测通再用。">
+<title>TBOX | AI Desktop Study &amp; Interview Practice Workspace</title>
+<meta name="description" content="TBOX is a native Windows AI desktop workspace for mock technical interviews, live local audio transcription, and structured code-study review with pay-as-you-go cloud inference.">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="software">
 <meta name="theme-color" content="#f7f7f2">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TBOX">
-<meta property="og:title" content="TBOX｜Windows 面试与笔试桌面提词器">
-<meta property="og:description" content="系统级捕获排除、直采系统声音、笔试不切页、v0.2.2 光学防斜拍护盾。先花 ¥0.10 用 5 分钟在自己电脑上跑通。">
-<meta property="og:url" content="https://tboxapp.top/index.html">
+<meta property="og:title" content="TBOX | AI Desktop Study &amp; Interview Practice Workspace">
+<meta property="og:description" content="Local-first Windows speech transcription, resume-grounded mock interview rehearsal, and transparent pay-as-you-go cloud inference.">
+<meta property="og:url" content="https://tboxapp.top/">
 <meta property="og:image" content="https://tboxapp.top/assets/img/tbox-study-share-20261119.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://tboxapp.top/index.html">
+<link rel="canonical" href="https://tboxapp.top/">
+<link rel="alternate" hreflang="en" href="https://tboxapp.top/">
+<link rel="alternate" hreflang="zh-CN" href="https://tboxapp.top/zh.html">
+<link rel="alternate" hreflang="x-default" href="https://tboxapp.top/">
 <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<script src="assets/lang-router.js?v=20261210-bi1"></script>
 <link rel="stylesheet" href="assets/launch-20261110.css?v=20261129-v023">
-<style>html[data-account-required]:not([data-account-state="ready"]):not([data-account-state="error"]) body{visibility:hidden}</style>
-<script defer src="assets/account-access.js?v=20261129-v023"></script>
 <link rel="stylesheet" href="assets/editorial-system.css?v=20261119-ed1">
 <link rel="stylesheet" href="assets/editorial-home.css?v=20261119-study">
 <link rel="stylesheet" href="assets/sales-upgrade.css?v=20261129-auto2">
+<link rel="stylesheet" href="assets/bilingual.css?v=20261210-bi1">
 </head>
 <body class="launch editorial-site tbox-home-checkout">
-<a class="skip" href="#main">跳到正文</a>
+<a class="skip" href="#main">Skip to content</a>
 
 <header class="launch-header">
-  <a class="launch-brand" href="index.html"><img src="assets/img/logo.svg" alt="" width="30" height="30">TBOX</a>
-  <nav class="launch-nav" aria-label="主导航">
-    <a href="index.html#features" aria-current="page">产品</a>
-    <a href="pricing.html">价格</a>
-    <a href="media.html">宣传片</a>
-    <a href="setup-key.html">使用指南</a>
-    <a href="faq.html">帮助</a>
-    <a href="changelog.html">更新日志</a>
-    <a href="partners.html">代理合作</a>
+  <a class="launch-brand" href="index.html?lang=en" data-lang-switch="en"><img src="assets/img/logo.svg" alt="TBOX logo" width="30" height="30">TBOX</a>
+  <nav class="launch-nav" aria-label="Main navigation">
+    <a href="#features" aria-current="page">Product</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#plans">Pricing</a>
+    <a href="#company">Company</a>
+    <a href="privacy-en.html">Privacy</a>
+    <a href="terms-en.html">Terms</a>
   </nav>
   <div class="launch-actions">
-    <a class="login-link" data-account-link href="https://api.tboxapp.top/account?return_to=https%3A%2F%2Ftboxapp.top%2F">登录</a>
-    <a class="button button-small" href="download.html">下载</a>
+    <div class="lang-switch" role="group" aria-label="Language switcher">
+      <a href="index.html?lang=en" data-lang-switch="en" aria-current="true">EN</a>
+      <a href="zh.html?lang=zh" data-lang-switch="zh">中文</a>
+    </div>
+    <a class="login-link" data-account-link href="https://api.tboxapp.top/account?return_to=https%3A%2F%2Ftboxapp.top%2F">Sign in</a>
+    <a class="button button-small" href="#plans">Get Started</a>
     <details class="launch-menu">
-      <summary aria-label="打开导航">导航</summary>
-      <nav aria-label="移动导航">
-        <a href="index.html#features" aria-current="page">产品</a>
-        <a href="pricing.html">价格</a>
-        <a href="media.html">宣传片</a>
-        <a href="setup-key.html">使用指南</a>
-        <a href="faq.html">帮助</a>
-        <a href="changelog.html">更新日志</a>
-        <a href="feedback.html">用户反馈</a>
-        <a href="partners.html">代理合作</a>
-        <a data-account-link href="https://api.tboxapp.top/account?return_to=https%3A%2F%2Ftboxapp.top%2F">登录</a>
-        <a href="download.html">下载 Windows 版</a>
+      <summary aria-label="Open menu">Menu</summary>
+      <nav aria-label="Mobile navigation">
+        <a href="zh.html?lang=zh" data-lang-switch="zh">切换简体中文</a>
+        <a href="#features" aria-current="page">Product</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#plans">Pricing</a>
+        <a href="#company">Company</a>
+        <a href="privacy-en.html">Privacy Policy</a>
+        <a href="terms-en.html">Terms of Service</a>
+        <a data-account-link href="https://api.tboxapp.top/account?return_to=https%3A%2F%2Ftboxapp.top%2F">Sign in</a>
+        <a href="#plans">Session Credits</a>
       </nav>
     </details>
   </div>
@@ -62,39 +67,39 @@
 <main id="main" class="tbox-home">
   <section class="ed-masthead ed-inner" aria-labelledby="home-title">
     <div class="ed-intro">
-      <p class="ed-product"><img src="assets/img/logo.svg" alt="" width="23" height="23">TBOX · Windows 原生桌面提词器</p>
-      <h1 id="home-title">面试不卡壳，<br>笔试不切屏。</h1>
-      <p class="ed-lead">视频面试开着屏幕共享，浮窗只给你自己看；在线笔试不用切出页面翻答案，也不用慌着打字。对方提问话音刚落，提词已经在眼前。无需包月押钱，1 小时（¥20）即可扫码开测，用多少扣多少。</p>
+      <p class="ed-product"><img src="assets/img/logo.svg" alt="" width="23" height="23">TBOX · Native Windows AI Study Workspace</p>
+      <h1 id="home-title">Practice smarter.<br>Review with clarity.</h1>
+      <p class="ed-lead">TBOX is a native Windows desktop AI assistant built for mock technical interviews, local speech transcription, and structured engineering study. Ground AI feedback in your own resume and notes, metered strictly by active cloud seconds with zero monthly subscription lock-in.</p>
       <div class="ed-actions">
-        <a class="ed-primary" href="#home-plans">
+        <a class="ed-primary" href="#plans">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-          立即选购云时长（¥20 起）
+          Explore Session Credits
         </a>
-        <a class="ed-secondary" href="download.html">下载 Windows 版</a>
+        <a class="ed-secondary" href="#architecture">View Architecture</a>
       </div>
-      <p class="ed-actions-note">账户包直含语音转写、推理与看图额度 · 只按活跃云秒数扣费 · 永不过期</p>
+      <p class="ed-actions-note">Built by Zhixu Zhiyan Software Studio · Pay-as-you-go active-second metering · Credits never expire</p>
     </div>
 
     <div class="ed-art" role="group" aria-labelledby="sample-title">
       <div class="ed-folder" aria-hidden="true"></div>
-      <article class="ed-sheet" data-ed-sheet>
-        <div class="ed-sheet-tabs" role="tablist" aria-label="切换实景卡片">
-          <button type="button" class="ed-sheet-tab" role="tab" aria-selected="true" data-sheet-tab="interview">面试抢答</button>
-          <button type="button" class="ed-sheet-tab" role="tab" aria-selected="false" data-sheet-tab="exam">笔试读题</button>
-          <button type="button" class="ed-sheet-tab" role="tab" aria-selected="false" data-sheet-tab="shield">共享防拍</button>
+      <article class="ed-sheet" data-ed-sheet-en>
+        <div class="ed-sheet-tabs" role="tablist" aria-label="Switch workspace preview">
+          <button type="button" class="ed-sheet-tab" role="tab" aria-selected="true" data-sheet-tab="practice">Mock Interview</button>
+          <button type="button" class="ed-sheet-tab" role="tab" aria-selected="false" data-sheet-tab="review">Code Study</button>
+          <button type="button" class="ed-sheet-tab" role="tab" aria-selected="false" data-sheet-tab="privacy">Local Privacy</button>
         </div>
         <div class="ed-sheet-head">
-          <span>桌面实战示例</span>
+          <span>Interactive Workspace Preview</span>
           <span data-sheet-code aria-hidden="true">TBOX / 01</span>
         </div>
-        <p class="ed-sheet-topic" data-sheet-topic>面试实时提词 · 系统回环拾音</p>
-        <h2 id="sample-title" data-sheet-title>Redis 缓存雪崩撞上来，<span>先盯哪三步？</span></h2>
+        <p class="ed-sheet-topic" data-sheet-topic>MOCK INTERVIEW · REAL-TIME TRANSCRIPTION</p>
+        <h2 id="sample-title" data-sheet-title>How would you mitigate a <span>Redis cache stampede?</span></h2>
         <div class="ed-strokes">
-          <p data-sheet-l1><b>01</b> 对方刚问完，本地回环采集已贴着你的简历起草第一人称回答要点。</p>
-          <p data-sheet-l2><b>02</b> 浮窗挂在摄像头下方且不抢鼠标键盘焦点（WS_EX_NOACTIVATE）。</p>
+          <p data-sheet-l1><b>01</b> Local audio capture transcribes practice prompts in real time and structures talking points grounded in your uploaded resume.</p>
+          <p data-sheet-l2><b>02</b> Compare your spoken answer against structured engineering cues in a distraction-free Windows sidecar workspace.</p>
           <details class="ed-check">
-            <summary data-sheet-check-label>展开查看真实提词参考</summary>
-            <p data-sheet-check-text>① 先用互斥锁或双检挡住击穿重建；② 核心热 Key 用逻辑过期异步刷新，不卡主线程；③ 前置本地缓存与限流兜底，按你简历里实际用过的组件口径输出。</p>
+            <summary data-sheet-check-label>Expand sample structured review notes</summary>
+            <p data-sheet-check-text>1) Guard cold rebuilds with per-key mutex or singleflight; 2) Refresh hot keys asynchronously using logical TTL; 3) Combine L1 local cache with rate limiting and cite concrete systems from your own project history.</p>
           </details>
         </div>
       </article>
@@ -103,168 +108,182 @@
 
   <section class="ed-method ed-inner" id="features" aria-labelledby="method-title">
     <div class="ed-method-copy">
-      <h2 id="method-title">网页版平时顺手，<br>一上真场子就露怯。</h2>
-      <p>真坐在视频镜头或倒计时面前，决定成败的往往是那十秒钟：手忙脚乱切窗口、复制粘贴太慢、或一共享桌面直接露馅。TBOX 是按真实考场与面试桌面反推着做出来的。</p>
-      <a class="ed-link" href="setup-key.html">三分钟设备与声卡自测指南</a>
+      <h2 id="method-title">Purpose-built for desktop workflows, not browser tabs.</h2>
+      <p>Switching between browsers, copy-pasting prompts, and wrangling audio files breaks concentration during deep study and interview prep. TBOX unifies local speech capture, personal context indexing, and multi-model cloud inference in one lightweight Windows binary.</p>
+      <a class="ed-link" href="#architecture">Inspect system architecture</a>
     </div>
     <ol class="ed-rows">
       <li>
         <span aria-hidden="true">01</span>
         <div>
-          <h3>不用伸手敲键盘：直采电脑声，浮窗只给你自己看</h3>
-          <p>网页版 AI 要你切出浏览器贴问题、再切回来念答案，不仅慢半拍，眼神飘忽一眼就会穿帮。TBOX 直接采集电脑里对方说话的系统声音，贴着你导入的简历出第一人称提纲；浮窗从 Windows 系统捕获层排除，主流会议屏幕共享与常规截图只看到干净背景。</p>
+          <h3>Local-First Audio Capture &amp; Context Grounding</h3>
+          <p>Capture desktop audio via native Windows loopback pipelines and pair live transcripts with your imported resume, architecture notes, and technical glossary for personalized, grounded study feedback.</p>
         </div>
       </li>
       <li>
         <span aria-hidden="true">02</span>
         <div>
-          <h3>不用花大价钱买月卡赌效果：1 小时（¥20）起步，扫码即测</h3>
-          <p>别一上来就买百元包月用一次作废。单买 <strong>1 小时（¥20）</strong>就能拿自己电脑把声卡认不认、共享隐身绿灯和出字延迟整明白，没用完的分钟照样留着下次真面试用。账户内自带官方转写、回答与看图额度，不逼你折腾海外信用卡买 API。</p>
+          <h3>Transparent Active-Second Metering</h3>
+          <p>Instead of forcing recurring monthly subscriptions that waste unused days, TBOX meters usage strictly while a cloud reasoning session is active. Pause at any moment to freeze consumption immediately.</p>
         </div>
       </li>
       <li>
         <span aria-hidden="true">03</span>
         <div>
-          <h3>账算在明面：按活跃云秒数扣费，暂停即冻、余量不作废</h3>
-          <p>市面上多数包月工具，这个月只面两场剩下的全作废，急了还要再续费。TBOX 1 至 36 小时时长包（¥20–¥504）只按你点「开始」连接云端的那一段算时间；暂停或关闭软件一秒不扣，会话内不限追问和识图次数，永远不过期、绝不自动扣费。</p>
+          <h3>Unified Speech, Reasoning &amp; Visual Analysis</h3>
+          <p>Every session credit pack bundles speech transcription, structured text reasoning, and diagram/code screenshot analysis—no complex API key setup required to get started.</p>
         </div>
       </li>
       <li>
         <span aria-hidden="true">04</span>
         <div>
-          <h3>机会真来之前先把环境备平，开场前一小时永远慌</h3>
-          <p>真正上场前一小时才下载的人，常栽在没挑对回环设备、没先把简历拖进「预分析」、或没记熟快捷键（<code>Ctrl+Alt+S</code> 切 v0.2.2 十字栅防手机斜拍，<code>Ctrl+Shift+H</code> 秒全隐藏）。现在花十分钟走通一次测试，通知到了直接上场。</p>
+          <h3>Responsible Study &amp; Self-Review Design</h3>
+          <p>TBOX is engineered for mock interview practice, coding self-study, and post-session review. Users inspect AI suggestions critically, verify technical facts independently, and adhere to applicable institutional policies.</p>
         </div>
       </li>
     </ol>
   </section>
 
-  <section class="ed-film" aria-labelledby="film-title">
-    <div class="ed-film-in ed-inner">
-      <div>
-        <h2 id="film-title">看真实画面，比听夸一百句实在</h2>
-        <p>44 秒实机还原深夜技术二面：真实 TBOX v0.2.2 工作台自由调节透明度、无底板全透明题词框透出底层画面、全屏共享写代码时仅自己可见。支持先花 ¥0.10 试通设备、¥20 管好一整场真面试。</p>
-        <a class="ed-link" href="media.html">打开完整短片页</a>
+  <section class="ed-film" id="architecture" aria-labelledby="arch-title">
+    <div class="ed-inner" style="padding-block: clamp(44px, 5vw, 72px);">
+      <div class="section-heading">
+        <h2 id="arch-title">Cloud &amp; Desktop Architecture</h2>
+        <p style="margin-top: 12px; max-width: 58ch;">TBOX pairs a lightweight native Windows desktop client with a scalable cloud inference and metering backend designed for low-latency global responsiveness.</p>
       </div>
-      <div class="ed-player">
-        <video id="product-film" controls playsinline preload="metadata" poster="assets/media/TBOX-product-film-v27-poster-720p-20261128.jpg" width="1280" height="720" aria-label="TBOX 产品宣传片">
-          <source src="assets/media/TBOX-product-film-v27-real-ui-20261128.mp4" type="video/mp4">
-          你的浏览器不支持视频播放。<a href="assets/media/TBOX-product-film-v27-real-ui-20261128.mp4">下载视频</a>
-        </video>
+      <div class="ed-arch-grid">
+        <article class="ed-arch-card">
+          <span class="ed-arch-tag">Client · Windows Native</span>
+          <h3>Low-Latency Desktop Runtime</h3>
+          <p>Native Windows audio capture (WASAPI loopback), local speech-to-text pipeline, encrypted local resume/notes store, and lightweight GPU-friendly sidecar UI.</p>
+        </article>
+        <article class="ed-arch-card">
+          <span class="ed-arch-tag">Backend · Cloud API</span>
+          <h3>Multi-Model Inference Gateway</h3>
+          <p>Stateless HTTPS/TLS inference router supporting streaming LLM responses, multimodal diagram analysis, per-second session metering, and automated quota accounting.</p>
+        </article>
+        <article class="ed-arch-card">
+          <span class="ed-arch-tag">Security · Privacy First</span>
+          <h3>Explicit Data Boundaries</h3>
+          <p>Local transcription never leaves your PC. Cloud requests are strictly user-initiated over encrypted channels with zero third-party ad tracking or hidden renewals.</p>
+        </article>
       </div>
     </div>
   </section>
 
-  <section class="ed-plans ed-inner" id="home-plans" aria-labelledby="plans-title">
+  <section class="ed-plans ed-inner" id="plans" aria-labelledby="plans-title">
     <div class="ed-plans-head">
       <div>
-        <h2 id="plans-title">1 小时起步测通设备，主力备考按需选包</h2>
+        <h2 id="plans-title">Simple pay-as-you-go session credit packs</h2>
       </div>
-      <p>点击按钮直接弹出收款二维码，微信或支付宝手机一扫就能付。余额永久有效、可随时叠加。</p>
+      <p>Start small to verify your audio setup and workflow. Remaining minutes never expire and stack cleanly in your account balance.</p>
     </div>
 
     <div class="ed-plans-grid">
       <article class="ed-plan ed-plan--trial offer-card" data-sku="tbox_day_1h_v9">
         <div class="ed-plan-top">
-          <span class="ed-plan-kicker">第一步 · 单场救急或开测</span>
-          <span class="ed-plan-tag">当前开放</span>
+          <span class="ed-plan-kicker">Starter · Setup &amp; Single Session</span>
+          <span class="ed-plan-tag">Available</span>
         </div>
-        <h3>1 小时</h3>
-        <p class="ed-plan-price"><span>¥</span>20</p>
-        <p class="ed-plan-unit">60 分钟活跃云时长 · 基准价</p>
+        <h3>1 Hour Pack</h3>
+        <p class="ed-plan-price"><span>$</span>2.90</p>
+        <p class="ed-plan-unit">60 active cloud minutes · approx. ¥20 CNY</p>
         <ul class="ed-plan-points">
-          <li>语音转写、回答与视觉识题全部开放</li>
-          <li>够打一场完整面试+试通声卡与共享隐身</li>
-          <li>用剩的分钟留在账户里，随时可买新包叠加</li>
+          <li>Full access to speech, reasoning &amp; visual review</li>
+          <li>Verify microphone/loopback setup and latency</li>
+          <li>Unused seconds remain in your balance indefinitely</li>
         </ul>
-        <a data-account-checkout class="ed-plan-cta" href="https://api.tboxapp.top/included/checkout?sku=tbox_day_1h_v9">立即购买</a>
+        <a data-account-checkout class="ed-plan-cta" href="https://api.tboxapp.top/included/checkout?sku=tbox_day_1h_v9">Get started</a>
       </article>
 
       <article class="ed-plan ed-plan--featured offer-card" data-sku="tbox_month_6h_v9">
         <div class="ed-plan-top">
-          <span class="ed-plan-kicker">多数买家直选 · 最合适</span>
-          <span class="ed-plan-tag">推荐 · 省 ¥21</span>
+          <span class="ed-plan-kicker">Standard · Most Popular</span>
+          <span class="ed-plan-tag">Save 17%</span>
         </div>
-        <h3>6 小时</h3>
-        <p class="ed-plan-price"><span>¥</span>99</p>
-        <p class="ed-plan-unit">¥16.50 / 小时 · 约 6–8 场面试</p>
+        <h3>6 Hour Pack</h3>
+        <p class="ed-plan-price"><span>$</span>13.90</p>
+        <p class="ed-plan-unit">360 active cloud minutes · approx. ¥99 CNY</p>
         <ul class="ed-plan-points">
-          <li>360 分钟活跃云时长（均价不到 ¥13/场）</li>
-          <li>暂停即冻，用完三轮面试还能留到下周用</li>
-          <li>含云端音频+回答+看图全部官方额度</li>
+          <li>Covers 6–8 full mock interview &amp; review sessions</li>
+          <li>Pause anytime to freeze active-second metering</li>
+          <li>All official cloud model fees included—no auto-renew</li>
         </ul>
-        <a data-account-checkout class="ed-plan-cta ed-plan-cta--primary" href="https://api.tboxapp.top/included/checkout?sku=tbox_month_6h_v9">立即购买</a>
+        <a data-account-checkout class="ed-plan-cta ed-plan-cta--primary" href="https://api.tboxapp.top/included/checkout?sku=tbox_month_6h_v9">Get started</a>
       </article>
 
       <article class="ed-plan offer-card" data-sku="tbox_quarter_15h_v9">
         <div class="ed-plan-top">
-          <span class="ed-plan-kicker">高频备考 · 笔试+群面</span>
-          <span class="ed-plan-tag">省 ¥75</span>
+          <span class="ed-plan-kicker">Pro · Full Recruiting Season</span>
+          <span class="ed-plan-tag">Save 25%</span>
         </div>
-        <h3>15 小时</h3>
-        <p class="ed-plan-price"><span>¥</span>225</p>
-        <p class="ed-plan-unit">¥15.00 / 小时 · 约 20 场裕量</p>
+        <h3>15 Hour Pack</h3>
+        <p class="ed-plan-price"><span>$</span>31.50</p>
+        <p class="ed-plan-unit">900 active cloud minutes · approx. ¥225 CNY</p>
         <ul class="ed-plan-points">
-          <li>900 分钟活跃云时长，足够完整校招/社招季</li>
-          <li>今年没用完明年照样在账户里，按秒扣除</li>
-          <li>会话内追问、刷题截图均不按次加价</li>
+          <li>Built for intensive interview prep &amp; technical study</li>
+          <li>Zero expiration—carry balance across quarters</li>
+          <li>Unlimited follow-up prompts inside active sessions</li>
         </ul>
-        <a data-account-checkout class="ed-plan-cta" href="https://api.tboxapp.top/included/checkout?sku=tbox_quarter_15h_v9">立即购买</a>
+        <a data-account-checkout class="ed-plan-cta" href="https://api.tboxapp.top/included/checkout?sku=tbox_quarter_15h_v9">Get started</a>
       </article>
     </div>
 
     <div class="ed-plans-foot">
-      <a class="ed-link" href="pricing.html">查看全系套餐（含 2 / 3 / 36 小时与 ¥0.10 体验开放状态）</a>
-      <a class="ed-link" href="buy.html">查询已有订单或到账状态</a>
+      <a class="ed-link" href="https://api.tboxapp.top/account">Manage account &amp; session balance</a>
+      <a class="ed-link" href="zh.html?lang=zh" data-lang-switch="zh">View Chinese storefront &amp; CNY checkout</a>
     </div>
   </section>
 
-  <section class="ed-offer ed-inner" aria-labelledby="offer-home">
+  <section class="ed-offer ed-inner" id="company" aria-labelledby="company-title">
     <div>
-      <h2 id="offer-home">装之前拿不准自己的电脑？直接进支持群问。</h2>
-      <p>QQ 官方支持群 <strong>1127804697</strong>（或访问 <a class="ed-link" href="feedback.html">用户反馈通道</a>）。付款前看清版本和说明，未核清原订单前不要重复扫码。</p>
-      <a class="ed-link" href="faq.html">查看买家最关心的常见问题</a>
+      <h2 id="company-title">Built &amp; maintained by Zhixu Zhiyan Software Studio.</h2>
+      <p>We are an independent software development studio founded in November 2026, focused on practical desktop AI productivity tools, low-latency audio engineering, and developer learning workflows.</p>
+      <div class="ed-entity-bar">
+        <div><strong>Legal Entity:</strong> Zhixu Zhiyan Software Studio (Sole Proprietorship · Software Development &amp; Sales)</div>
+        <div><strong>Contact:</strong> <a href="mailto:contact@tboxapp.top">contact@tboxapp.top</a></div>
+      </div>
     </div>
     <aside>
-      <h3>材料会发到哪里？</h3>
-      <p>本地音频转写在自己电脑上处理；使用云端回答、视觉或云转写时，相应片段会发往服务提供方。不会把资料和个人秘密当卖点承诺“绝对无痕”。</p>
-      <a class="ed-link" href="faq.html#privacy">阅读数据与隐私说明</a>
+      <h3>Documentation &amp; Compliance</h3>
+      <p>Review how TBOX processes audio, manages cloud inference data, and handles refunds before installing or purchasing credits.</p>
+      <p style="margin-top: 12px; display: flex; flex-direction: column; gap: 6px;">
+        <a class="ed-link" href="privacy-en.html">Privacy &amp; Data Handling Policy</a>
+        <a class="ed-link" href="terms-en.html">Terms of Service &amp; Refunds</a>
+        <a class="ed-link" href="zh.html?lang=zh" data-lang-switch="zh">Switch to Simplified Chinese (简体中文)</a>
+      </p>
     </aside>
   </section>
 </main>
 
 <footer class="editorial-footer">
   <div class="ef-id">
-    <a class="ef-sign" href="index.html"><img src="assets/img/logo.svg" alt="" width="27" height="27">TBOX</a>
-    <p>Windows 面试与笔试桌面 AI 提词助手</p>
+    <a class="ef-sign" href="index.html?lang=en" data-lang-switch="en"><img src="assets/img/logo.svg" alt="" width="27" height="27">TBOX</a>
+    <p>AI desktop study &amp; interview practice workspace · Operated by Zhixu Zhiyan Software Studio</p>
   </div>
   <div class="ef-col">
-    <strong>产品</strong>
-    <a href="download.html">下载 Windows 版</a>
-    <a href="pricing.html">价格与试用</a>
-    <a href="media.html">实拍短片</a>
-    <a href="changelog.html">更新日志</a>
+    <strong>Product</strong>
+    <a href="#features">Overview</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#plans">Session Credits</a>
+    <a href="#company">Studio &amp; Contact</a>
   </div>
   <div class="ef-col">
-    <strong>使用与支持</strong>
-    <a href="setup-key.html">首次使用指南</a>
-    <a href="faq.html#support">帮助与支持</a>
-    <a href="feedback.html">用户反馈</a>
-    <a href="partners.html">代理合作</a>
+    <strong>Legal &amp; Support</strong>
+    <a href="privacy-en.html">Privacy Policy</a>
+    <a href="terms-en.html">Terms of Service</a>
+    <a href="https://api.tboxapp.top/account">Account Portal</a>
+    <a href="mailto:contact@tboxapp.top">contact@tboxapp.top</a>
   </div>
   <div class="ef-col">
-    <strong>关于</strong>
-    <a href="about.html">关于 TBOX</a>
-    <a href="about.html#terms">条款与退款</a>
-    <a href="faq.html#privacy">数据与隐私</a>
+    <strong>Language</strong>
+    <a href="index.html?lang=en" data-lang-switch="en">English (Global)</a>
+    <a href="zh.html?lang=zh" data-lang-switch="zh">简体中文</a>
   </div>
-  <small>© 2026 TBOX</small>
+  <small>© 2026 Zhixu Zhiyan Software Studio (TBOX). All rights reserved. · Official Website: https://tboxapp.top</small>
 </footer>
 
 <script src="assets/config.js?v=20261129-v023"></script>
-<script defer src="assets/launch-20261110.js?v=20261129-v023"></script>
-<script defer src="assets/qrcode-local.js?v=20261126-qr1"></script>
-<script defer src="assets/pricing-checkout.js?v=20261129-auto2"></script>
-<script defer src="assets/sales-demo.js?v=20261126-ed2"></script>
+<script defer src="assets/account-access.js?v=20261210-bi1"></script>
+<script defer src="assets/sales-demo-en.js?v=20261210-bi1"></script>
 </body>
 </html>
