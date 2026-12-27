@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>账户中心与登录｜TBOX</title>
-<meta name="description" content="在 TBOX 官网直接登录、注册与管理你的账户密码（要求至少 8 位及以上），与后端接口彻底分离。">
+<meta name="description" content="在 TBOX 官网直接登录、注册、忘记密码邮箱验证重置及管理密码（要求至少 8 位及以上），与后端接口彻底分离。">
 <meta name="theme-color" content="#f7f7f2">
 <link rel="canonical" href="https://tboxapp.top/account.html">
 <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
@@ -114,6 +114,18 @@
     background: var(--ed-white);
     box-shadow: 0 0 0 3px rgba(20, 61, 51, 0.12);
   }
+  .code-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .code-row .button {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
   .pw-hint {
     font-size: 12px;
     font-weight: 500;
@@ -131,6 +143,46 @@
   .auth-submit:disabled {
     opacity: 0.65;
     cursor: not-allowed;
+  }
+  .auth-aux-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    font-size: 13px;
+  }
+  .link-btn {
+    border: 0;
+    background: transparent;
+    padding: 4px 0;
+    color: var(--ed-action);
+    font: 600 13px/1.4 var(--ed-type);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+  .link-btn:hover {
+    color: #245648;
+  }
+  .reset-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--ed-line);
+  }
+  .reset-head h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 680;
+  }
+  .reset-note {
+    margin: 0 0 18px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--ed-muted);
   }
   .auth-msg {
     margin: 14px 0 0;
@@ -219,20 +271,20 @@
     <div class="auth-copy">
       <h1 id="auth-heading" data-i18n="page_title">TBOX 账户中心</h1>
       <p class="auth-lead" data-i18n="page_lead">
-        直接在 TBOX 官网完成登录、注册与密码管理，页面始终停留在主域名 <code>tboxapp.top</code>，不会跳转至任何接口子域。
+        直接在 TBOX 官网完成登录、注册、忘记密码重置与密码管理，页面始终停留在主域名 <code>tboxapp.top</code>，不会跳转至任何接口子域。
       </p>
       <ul class="auth-facts">
         <li>
           <strong data-i18n="fact1_k">密码安全标准</strong>
-          <span data-i18n="fact1_v">强制要求至少 8 位及以上（支持 8–128 位），采用 PBKDF2-SHA256 加随机盐存储，随时可在线修改。</span>
+          <span data-i18n="fact1_v">强制要求至少 8 位及以上（支持 8–128 位），采用 PBKDF2-SHA256 加随机盐存储，随时可在线修改或通过邮箱重置。</span>
         </li>
         <li>
-          <strong data-i18n="fact2_k">界面与接口分离</strong>
-          <span data-i18n="fact2_v">官网界面托管在 <code>tboxapp.top</code>，认证接口独立运行在 <code>auth.tboxapp.top</code>（Cloudflare 全球边缘），互不混杂。</span>
+          <strong data-i18n="fact2_k">忘记密码找回</strong>
+          <span data-i18n="fact2_v">支持向注册邮箱发送 6 位单次验证码（10 分钟内有效），无需联系人工即可直接重设新密码并自动登录。</span>
         </li>
         <li>
-          <strong data-i18n="fact3_k">下载无需卡死</strong>
-          <span data-i18n="fact3_v">下载页、使用指南与价格页均可直接打开浏览，不再因登录检测阻断访问。</span>
+          <strong data-i18n="fact3_k">界面与接口分离</strong>
+          <span data-i18n="fact3_v">官网界面托管在 <code>tboxapp.top</code>，认证接口独立运行在 <code>auth.tboxapp.top</code>（Cloudflare 全球边缘），互不混杂。</span>
         </li>
       </ul>
     </div>
@@ -240,7 +292,7 @@
     <div class="auth-card">
       <!-- Signed-out view -->
       <div id="guest-panel">
-        <div class="auth-tabs" role="tablist" aria-label="登录或注册">
+        <div class="auth-tabs" id="auth-tabs" role="tablist" aria-label="登录或注册">
           <button type="button" class="auth-tab" role="tab" id="tab-login" aria-selected="true" data-i18n="tab_login">登录</button>
           <button type="button" class="auth-tab" role="tab" id="tab-register" aria-selected="false" data-i18n="tab_register">注册新账号</button>
         </div>
@@ -258,6 +310,10 @@
             <input id="login-password" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required placeholder="••••••••">
           </div>
           <button type="submit" class="button auth-submit" id="login-btn" data-i18n="btn_login">登录 TBOX</button>
+          <div class="auth-aux-row">
+            <span class="pw-hint" data-i18n="forgot_tip">记不清原来的密码了？</span>
+            <button type="button" class="link-btn" id="open-reset-btn" data-i18n="btn_forgot">忘记密码？邮箱重置</button>
+          </div>
           <p class="auth-msg" id="login-msg" role="status" aria-live="polite"></p>
         </form>
 
@@ -280,6 +336,46 @@
           <button type="submit" class="button auth-submit" id="reg-btn" data-i18n="btn_register">创建账号并登录</button>
           <p class="auth-msg" id="reg-msg" role="status" aria-live="polite"></p>
         </form>
+
+        <!-- Forgot / Reset password view -->
+        <div id="reset-panel" class="hidden">
+          <div class="reset-head">
+            <h2 data-i18n="reset_title">忘记密码 · 邮箱验证重置</h2>
+            <button type="button" class="link-btn" id="back-login-btn" data-i18n="btn_back_login">返回登录</button>
+          </div>
+          <p class="reset-note" data-i18n="reset_note">
+            输入注册邮箱发送 6 位验证码（由 <code>noreply@mail.tboxapp.top</code> 发出，10 分钟内有效），验证后直接设置新的 ≥8 位密码并自动登录。
+          </p>
+          <form id="reset-form" novalidate>
+            <div class="auth-field">
+              <label for="reset-email"><span data-i18n="lbl_email">注册邮箱</span></label>
+              <div class="code-row">
+                <input id="reset-email" name="email" type="email" autocomplete="email" required placeholder="name@example.com">
+                <button type="button" class="button button-quiet" id="send-code-btn" data-i18n="btn_send_code">发送验证码</button>
+              </div>
+            </div>
+            <div class="auth-field">
+              <label for="reset-code">
+                <span data-i18n="lbl_code">邮箱 6 位验证码</span>
+                <span class="pw-hint" data-i18n="hint_code">10 分钟内有效</span>
+              </label>
+              <input id="reset-code" name="code" type="text" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="one-time-code" required placeholder="输入 6 位数字验证码">
+            </div>
+            <div class="auth-field">
+              <label for="reset-password">
+                <span data-i18n="lbl_new_pw">新密码</span>
+                <span class="pw-hint" id="reset-pw-hint" data-i18n="hint_min8">至少 8 位及以上</span>
+              </label>
+              <input id="reset-password" name="new_password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required placeholder="设置新的 8 位及以上密码">
+            </div>
+            <div class="auth-field">
+              <label for="reset-confirm"><span data-i18n="lbl_confirm">确认新密码</span></label>
+              <input id="reset-confirm" name="confirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" required placeholder="再次输入新密码">
+            </div>
+            <button type="submit" class="button auth-submit" id="reset-submit-btn" data-i18n="btn_reset_submit">确认重置密码并登录</button>
+            <p class="auth-msg" id="reset-msg" role="status" aria-live="polite"></p>
+          </form>
+        </div>
       </div>
 
       <!-- Signed-in view -->
@@ -301,6 +397,7 @@
         <div class="pw-change-box">
           <h2 data-i18n="chg_title">修改登录密码（至少 8 位及以上）</h2>
           <form id="chg-form" novalidate>
+            <input type="text" name="username" autocomplete="username" class="hidden" aria-hidden="true" tabindex="-1" id="chg-username">
             <div class="auth-field">
               <label for="chg-current"><span data-i18n="lbl_current_pw">当前密码</span></label>
               <input id="chg-current" type="password" autocomplete="current-password" required>
@@ -351,8 +448,8 @@
   <small>© 2026 TBOX</small>
 </footer>
 
-<script src="assets/config.js?v=20261228-auth2"></script>
-<script defer src="assets/account-access.js?v=20261228-auth2"></script>
+<script src="assets/config.js?v=20261228-auth3"></script>
+<script defer src="assets/account-access.js?v=20261228-auth3"></script>
 <script>
 (() => {
   'use strict';
@@ -370,14 +467,19 @@
       nav_product: 'Product', nav_pricing: 'Pricing', nav_media: 'Demo', nav_guide: 'Guide',
       nav_faq: 'FAQ', nav_changelog: 'Changelog', nav_download: 'Download',
       page_title: 'TBOX Account',
-      page_lead: 'Sign in, register, or update your password directly on tboxapp.top—never redirected to a raw API subdomain.',
+      page_lead: 'Sign in, register, or reset a forgotten password directly on tboxapp.top—never redirected to a raw API subdomain.',
       fact1_k: 'Password Policy', fact1_v: 'Requires at least 8 characters (8–128). Hashed with PBKDF2-SHA256 and per-user random salt.',
-      fact2_k: 'Clean Separation', fact2_v: 'Account UI lives on tboxapp.top; JSON authentication runs independently on auth.tboxapp.top.',
-      fact3_k: 'Zero Gatekeeping', fact3_v: 'Product, pricing, guide, and download pages open immediately without blocking checks.',
+      fact2_k: 'Password Reset', fact2_v: 'Send a one-time 6-digit email verification code (valid 10 minutes) to set a new password anytime.',
+      fact3_k: 'Clean Separation', fact3_v: 'Account UI lives on tboxapp.top; JSON authentication runs independently on auth.tboxapp.top.',
       tab_login: 'Sign in', tab_register: 'Create account',
       lbl_email: 'Email', lbl_password: 'Password', lbl_new_password: 'New password',
       lbl_confirm: 'Confirm password', lbl_current_pw: 'Current password', lbl_new_pw: 'New password',
+      lbl_code: '6-digit email code', hint_code: 'Valid for 10 min',
       hint_min8: 'At least 8 characters',
+      forgot_tip: 'Forgot your password?', btn_forgot: 'Reset via email',
+      reset_title: 'Reset Password', btn_back_login: 'Back to sign in',
+      reset_note: 'Enter your registered email to receive a 6-digit code from noreply@mail.tboxapp.top, then choose a new password (at least 8 characters).',
+      btn_send_code: 'Send code', btn_reset_submit: 'Reset password & sign in',
       btn_login: 'Sign in to TBOX', btn_register: 'Create account', btn_home: 'Back to Home',
       btn_download: 'Download for Windows', btn_logout: 'Sign out',
       chg_title: 'Change Password (min 8 characters)', btn_chg: 'Update Password',
@@ -440,20 +542,35 @@
 
   bindPwMeter($('login-password'), $('login-pw-hint'));
   bindPwMeter($('reg-password'), $('reg-pw-hint'));
+  bindPwMeter($('reset-password'), $('reset-pw-hint'));
   bindPwMeter($('chg-new'), $('chg-pw-hint'));
 
-  function switchTab(mode) {
+  function showGuestView(mode) {
+    const isReset = mode === 'reset';
     const isReg = mode === 'register';
-    $('tab-login').setAttribute('aria-selected', String(!isReg));
+    $('auth-tabs').classList.toggle('hidden', isReset);
+    $('reset-panel').classList.toggle('hidden', !isReset);
+    $('login-form').classList.toggle('hidden', isReset || isReg);
+    $('register-form').classList.toggle('hidden', isReset || !isReg);
+    $('tab-login').setAttribute('aria-selected', String(!isReg && !isReset));
     $('tab-register').setAttribute('aria-selected', String(isReg));
-    $('login-form').classList.toggle('hidden', isReg);
-    $('register-form').classList.toggle('hidden', !isReg);
     setMsg($('login-msg'), '');
     setMsg($('reg-msg'), '');
+    setMsg($('reset-msg'), '');
   }
 
-  $('tab-login').addEventListener('click', () => switchTab('login'));
-  $('tab-register').addEventListener('click', () => switchTab('register'));
+  $('tab-login').addEventListener('click', () => showGuestView('login'));
+  $('tab-register').addEventListener('click', () => showGuestView('register'));
+  $('open-reset-btn').addEventListener('click', () => {
+    const typed = $('login-email').value.trim();
+    if (typed && !$('reset-email').value.trim()) $('reset-email').value = typed;
+    showGuestView('reset');
+  });
+  $('back-login-btn').addEventListener('click', () => {
+    const typed = $('reset-email').value.trim();
+    if (typed && !$('login-email').value.trim()) $('login-email').value = typed;
+    showGuestView('login');
+  });
 
   function getToken() {
     try { return (localStorage.getItem(TOKEN_KEY) || '').trim(); } catch (_) { return ''; }
@@ -488,21 +605,25 @@
     });
     const data = await resp.json().catch(() => ({}));
     if (!resp.ok) {
-      throw new Error(data.detail || (isEn ? 'Request failed. Please try again.' : '请求失败，请稍后重试。'));
+      const err = new Error(data.detail || (isEn ? 'Request failed. Please try again.' : '请求失败，请稍后重试。'));
+      err.data = data;
+      throw err;
     }
     return data;
   }
 
-  function renderMember(user) {
+  function renderMember(user, bannerMsg = '') {
     $('guest-panel').classList.add('hidden');
     $('member-panel').classList.remove('hidden');
     $('profile-email').textContent = user.email;
+    $('chg-username').value = user.email;
     const roleMap = isEn
       ? { owner: 'Owner', admin: 'Admin', user: 'Member' }
       : { owner: '管理员 / 创始人', admin: '管理员', user: '标准账户' };
     $('profile-role').textContent = roleMap[user.role] || roleMap.user;
     $('profile-meta').textContent = (isEn ? 'Account ID: ' : '账户编号：') + (user.account_id || '') +
       (user.updated_at ? (isEn ? ' · Updated ' : ' · 密码更新于 ') + user.updated_at.slice(0, 10) : '');
+    if (bannerMsg) setMsg($('chg-msg'), bannerMsg, 'ok');
     const ret = safeReturnUrl();
     if (ret) {
       $('return-btn').href = ret;
@@ -520,6 +641,92 @@
       a.textContent = isEn ? 'Sign in' : '登录';
     });
   }
+
+  // Cooldown timer for Send Verification Code button
+  let cooldownTimer = null;
+  function startSendCooldown(seconds) {
+    const btn = $('send-code-btn');
+    let left = Math.max(1, Number(seconds) || 60);
+    if (cooldownTimer) window.clearInterval(cooldownTimer);
+    btn.disabled = true;
+    const tick = () => {
+      if (left <= 0) {
+        window.clearInterval(cooldownTimer);
+        cooldownTimer = null;
+        btn.disabled = false;
+        btn.textContent = isEn ? 'Send code' : '发送验证码';
+        return;
+      }
+      btn.textContent = isEn ? `Resend (${left}s)` : `${left} 秒后重发`;
+      left -= 1;
+    };
+    tick();
+    cooldownTimer = window.setInterval(tick, 1000);
+  }
+
+  $('send-code-btn').addEventListener('click', async () => {
+    const email = $('reset-email').value.trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      setMsg($('reset-msg'), isEn ? 'Please enter a valid email address.' : '请先填写有效的注册邮箱。', 'err');
+      $('reset-email').focus();
+      return;
+    }
+    const btn = $('send-code-btn');
+    btn.disabled = true;
+    setMsg($('reset-msg'), isEn ? 'Sending verification code…' : '正在发送 6 位验证码邮件…');
+    try {
+      const data = await apiCall('/api/auth/forgot-password', { email, lang: isEn ? 'en' : 'zh' });
+      setMsg($('reset-msg'), data.detail || (isEn ? 'Verification code sent.' : '验证码已发送，请查收邮箱。'), 'ok');
+      startSendCooldown(data.cooldown_seconds || 60);
+      $('reset-code').focus();
+    } catch (err) {
+      setMsg($('reset-msg'), err.message, 'err');
+      if (err.data && err.data.retry_after) {
+        startSendCooldown(err.data.retry_after);
+      } else {
+        btn.disabled = false;
+      }
+    }
+  });
+
+  $('reset-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = $('reset-email').value.trim();
+    const code = $('reset-code').value.trim();
+    const new_password = $('reset-password').value;
+    const confirm = $('reset-confirm').value;
+    if (!email) {
+      setMsg($('reset-msg'), isEn ? 'Please enter your email.' : '请输入注册邮箱。', 'err');
+      return;
+    }
+    if (!/^\d{6}$/.test(code)) {
+      setMsg($('reset-msg'), isEn ? 'Please enter the 6-digit verification code from your email.' : '请输入邮箱收到的 6 位数字验证码。', 'err');
+      return;
+    }
+    if (new_password.length < 8) {
+      setMsg($('reset-msg'), isEn ? 'New password must be at least 8 characters.' : '新密码必须至少 8 位及以上。', 'err');
+      return;
+    }
+    if (new_password !== confirm) {
+      setMsg($('reset-msg'), isEn ? 'New passwords do not match.' : '两次输入的新密码不一致。', 'err');
+      return;
+    }
+    const btn = $('reset-submit-btn');
+    btn.disabled = true;
+    setMsg($('reset-msg'), isEn ? 'Verifying code and resetting password…' : '正在核对验证码并重置密码…');
+    try {
+      const data = await apiCall('/api/auth/reset-password', { email, code, new_password });
+      saveAuth(data.token, data.user);
+      $('reset-code').value = '';
+      $('reset-password').value = '';
+      $('reset-confirm').value = '';
+      renderMember(data.user, data.detail || (isEn ? 'Password reset complete. You are now signed in.' : '密码已重置成功，并已使用新密码自动登录。'));
+    } catch (err) {
+      setMsg($('reset-msg'), err.message, 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   $('login-form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -618,9 +825,13 @@
     try { await apiCall('/api/auth/logout', {}); } catch (_) {}
     clearAuth();
     renderGuest();
+    showGuestView('login');
   });
 
   async function boot() {
+    if ((params.get('mode') || '').toLowerCase() === 'reset') {
+      showGuestView('reset');
+    }
     try {
       const session = await apiCall('/api/auth/session');
       if (session && session.authenticated) {
