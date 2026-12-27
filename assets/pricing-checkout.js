@@ -2,6 +2,7 @@
   'use strict';
 
   const API = 'https://api.tboxapp.top';
+  const AUTH_API = 'https://auth.tboxapp.top';
   const pendingKey = 'tbox-pending-checkout-sku';
   const LIVE_STATUSES = ['pending', 'paid_awaiting_stock', 'payment_unknown', 'pending_review'];
   const REQUEST_TIMEOUT_MS = 12000;
@@ -54,8 +55,10 @@
     const ctrl = new AbortController();
     const timer = window.setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
     try {
-      const response = await fetch(API + '/account/api/session', {
-        credentials: 'include', mode: 'cors', cache: 'no-store', signal: ctrl.signal
+      const tok = (window.TBOX_AUTH && window.TBOX_AUTH.getToken()) || '';
+      const hdrs = tok ? { Authorization: 'Bearer ' + tok } : {};
+      const response = await fetch(AUTH_API + '/api/auth/session', {
+        credentials: 'include', mode: 'cors', cache: 'no-store', headers: hdrs, signal: ctrl.signal
       });
       if (response.status === 401) return null;
       if (!response.ok) throw new Error('暂时无法确认登录状态，请稍后重试。');
@@ -905,7 +908,7 @@
 
     const account = document.createElement('a');
     account.className = effectiveStatus === 'paid' ? 'button checkout-dialog__link' : 'checkout-dialog__account';
-    account.href = API + '/account';
+    account.href = 'account.html';
     account.textContent = effectiveStatus === 'paid' ? '去账户中心激活并使用' : '去账户中心管理全部订单';
     content.append(account);
   }
@@ -1009,7 +1012,7 @@
         sessionStorage.setItem(pendingKey, sku);
         const returnUrl = new URL(window.location.href);
         returnUrl.searchParams.set('checkout_sku', sku);
-        window.location.assign(API + '/account?return_to=' + encodeURIComponent(returnUrl.href));
+        window.location.assign('account.html?return_to=' + encodeURIComponent(returnUrl.href));
         return;
       }
       accountId = user.account_id;
@@ -1058,7 +1061,7 @@
           const view = openModal(sku, msg);
           const acc = document.createElement('a');
           acc.className = 'button checkout-dialog__link';
-          acc.href = API + '/account';
+          acc.href = 'account.html';
           acc.textContent = '去账户中心查看体验订单';
           view.querySelector('[data-checkout-content]').append(acc);
           return;
@@ -1105,7 +1108,7 @@
       const content = view.querySelector('[data-checkout-content]');
       const acc = document.createElement('a');
       acc.className = 'checkout-dialog__account';
-      acc.href = API + '/account';
+      acc.href = 'account.html';
       acc.textContent = '去账户中心查看订单状态';
       content.append(acc);
     } finally {

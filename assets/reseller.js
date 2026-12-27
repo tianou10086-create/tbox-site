@@ -47,6 +47,6 @@
     await orders();
   }
   $('reload').onclick=()=>action($('reload'),orders);
-  $('login').href=api+'/account?return_to='+encodeURIComponent('https://tboxapp.top/reseller.html');
+  $('login').href='account.html?return_to='+encodeURIComponent('https://tboxapp.top/reseller.html');
   init().catch(e=>{$('status').textContent=e.message;if(e.status===401)$('login').hidden=false;});
 })();

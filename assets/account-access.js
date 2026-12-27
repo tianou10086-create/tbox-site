@@ -1,164 +1,154 @@
-/* Account API deployed — navigation guard; server independently authorizes downloads.
- * This static guard controls navigation, not access to public assets or HTML.
- * The download server must authorize every request; login is not a purchase.
- * Public landing/legal pages (/, /index.html, /en.html, /zh.html, /about.html, /faq.html,
- * /privacy-en.html, /terms-en.html) are always readable without login.
+/* TBOX lightweight account navigation & session helper.
+ * Cleanly separates website UI (https://tboxapp.top/account.html) from backend auth API (https://auth.tboxapp.top).
+ * Never blocks page rendering, never hides public pages, and never jumps browsers to api.tboxapp.top.
  */
 (() => {
   'use strict';
+
+  const AUTH_API = 'https://auth.tboxapp.top';
+  const TOKEN_KEY = 'tbox_auth_token';
+  const USER_CACHE_KEY = 'tbox_auth_user';
   const root = document.documentElement;
   const current = new URL(window.location.href);
-  const publicPaths = new Set([
-    '/', '/index.html', '/en.html', '/zh.html',
-    '/about.html', '/faq.html', '/privacy-en.html', '/terms-en.html'
-  ]);
-  const required = root.hasAttribute('data-account-required') && !publicPaths.has(current.pathname);
   const isEn = (root.getAttribute('data-page-lang') || (root.lang || '').slice(0, 2) || '').toLowerCase() === 'en';
 
   const allowedOrigins = new Set(['https://tboxapp.top', 'https://www.tboxapp.top']);
-  const allowedPaths = new Set([
-    '/', '/index.html', '/zh.html', '/download.html', '/pricing.html', '/media.html',
-    '/buy.html', '/activate.html', '/setup-key.html', '/membership.html',
-    '/en.html', '/privacy-en.html', '/terms-en.html', '/connector.html',
-    '/about.html', '/faq.html', '/404.html'
-  ]);
-  const trustedPage = allowedOrigins.has(current.origin) && allowedPaths.has(current.pathname)
-    && !current.username && !current.password;
-  const returnTo = trustedPage ? current.origin + current.pathname : 'https://tboxapp.top/';
-  const login = new URL('https://api.tboxapp.top/account');
-  login.searchParams.set('return_to', returnTo);
-  const api = 'https://api.tboxapp.top';
-  const originalVisibility = root.style.visibility;
-  if (required) root.style.visibility = 'hidden';
-  root.setAttribute('data-account-state', 'checking');
+  const isAccountPage = current.pathname === '/account.html';
 
-  const domReady = document.readyState === 'loading'
-    ? new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }))
-    : Promise.resolve();
-  let originalNodes;
-  let busy = false;
-
-  function reveal(state) {
-    root.setAttribute('data-account-state', state);
-    root.style.visibility = originalVisibility;
+  function buildAccountHref() {
+    const base = isEn ? 'account.html?lang=en' : 'account.html';
+    if (isAccountPage) return base;
+    if (allowedOrigins.has(current.origin) && !current.username && !current.password) {
+      const url = new URL(base, current.origin + '/');
+      url.searchParams.set('return_to', current.origin + current.pathname);
+      return url.pathname + url.search;
+    }
+    return base;
   }
 
-  function updateAccount(session, pending = false) {
-    document.querySelectorAll('[data-account-link]').forEach(link => {
-      if (isEn) {
-        link.textContent = session ? session.email : 'Sign in';
-        link.href = session || pending ? api + '/account' : api + '/account?return_to=https%3A%2F%2Ftboxapp.top%2F';
-        link.title = session ? 'Account · ' + session.email : 'Sign in';
-        link.setAttribute('aria-label', session ? 'Account: ' + session.email : 'Sign in');
+  function getStoredToken() {
+    try { return (localStorage.getItem(TOKEN_KEY) || '').trim(); } catch (_) { return ''; }
+  }
+
+  function saveSession(token, user) {
+    try {
+      if (token) localStorage.setItem(TOKEN_KEY, token);
+      if (user) localStorage.setItem(USER_CACHE_KEY, JSON.stringify(user));
+    } catch (_) {}
+  }
+
+  function clearSession() {
+    try {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_CACHE_KEY);
+    } catch (_) {}
+  }
+
+  function readCachedUser() {
+    try {
+      const raw = localStorage.getItem(USER_CACHE_KEY);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      return obj && typeof obj.email === 'string' && obj.email ? obj : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function applyAccountLinks(session) {
+    const href = buildAccountHref();
+    document.querySelectorAll('[data-account-link]').forEach((link) => {
+      link.href = href;
+      if (session && session.email) {
+        link.textContent = session.email;
+        link.title = (isEn ? 'Account · ' : '账户中心 · ') + session.email;
+        link.setAttribute('aria-label', (isEn ? 'Account: ' : '账户中心：') + session.email);
       } else {
-        link.textContent = session ? session.email : pending ? '确认登录状态' : '登录';
-        link.href = session || pending ? api + '/account' : api + '/account?return_to=https%3A%2F%2Ftboxapp.top%2F';
-        link.title = session ? '账户中心 · ' + session.email : link.textContent;
-        link.setAttribute('aria-label', session ? '账户中心：' + session.email : link.textContent);
+        link.textContent = isEn ? 'Sign in' : '登录';
+        link.title = isEn ? 'Sign in' : '登录';
+        link.setAttribute('aria-label', isEn ? 'Sign in' : '登录');
       }
     });
-    document.querySelectorAll('[data-account-checkout]').forEach(link => {
+    document.querySelectorAll('[data-account-checkout]').forEach((link) => {
       const label = isEn
-        ? (session || pending ? 'Get started' : 'Sign in to purchase')
-        : (session || pending ? '立即购买' : '登录后购买');
+        ? (session ? 'Get started' : 'Sign in to purchase')
+        : (session ? '立即购买' : '登录后购买');
       link.dataset.checkoutLabel = label;
       if (link.dataset.checkoutBusy !== 'true') link.textContent = label;
       link.setAttribute('aria-label', label);
     });
   }
 
-  async function failure(reason) {
-    await domReady;
-    updateAccount(null, true);
-    if (!required) { reveal('error'); return; }
-    if (!originalNodes) originalNodes = Array.from(document.body.childNodes);
-    const view = document.createElement('main');
-    view.setAttribute('role', 'alert');
-    view.style.cssText = 'max-width:40rem;margin:12vh auto;padding:2rem;font:1rem/1.7 system-ui,sans-serif';
-    const title = document.createElement('h1');
-    title.textContent = isEn ? 'Unable to verify sign-in status' : '暂时无法确认登录状态';
-    const message = document.createElement('p');
-    message.textContent = isEn
-      ? 'The account check could not complete. Please retry or open the sign-in page.'
-      : (reason === 'timeout'
-        ? '验证登录状态超时，页面尚未开放。请重试，或前往登录页。'
-        : '登录服务暂时未能完成验证，页面尚未开放。请重试，或前往登录页。');
-    const retry = document.createElement('button');
-    retry.type = 'button';
-    retry.textContent = isEn ? 'Retry' : '重试验证';
-    retry.addEventListener('click', check);
-    const signIn = document.createElement('a');
-    signIn.href = login.href;
-    signIn.textContent = isEn ? 'Go to sign in' : '前往登录';
-    signIn.style.marginLeft = '1rem';
-    view.append(title, message, retry, signIn);
-    document.body.replaceChildren(view);
-    reveal('error');
-  }
-
-  async function readSession(signal) {
-    const response = await fetch(api + '/account/api/session', {
-      method: 'GET', credentials: 'include', mode: 'cors',
-      cache: 'no-store', redirect: 'error', signal
-    });
-    if (response.status === 401) return false;
-    if (response.status !== 200) throw new Error('service');
-    const session = await response.json();
-    if (!session || typeof session.email !== 'string' || !session.email.trim()
-      || typeof session.account_id !== 'string' || !session.account_id.trim()
-      || !Array.isArray(session.grants)) throw new Error('response');
-    return session;
-  }
-
-  async function check() {
-    if (busy) return;
-    busy = true;
-    await domReady;
-    updateAccount(null, true);
-    if (required) root.style.visibility = 'hidden';
-    root.setAttribute('data-account-state', 'checking');
-    const controller = new AbortController();
-    let timer;
-    try {
-      if (!trustedPage) throw new Error('origin');
-      const deadline = new Promise((_, reject) => {
-        timer = setTimeout(() => {
-          controller.abort();
-          reject(new Error('timeout'));
-        }, 10000);
-      });
-      const signedIn = await Promise.race([readSession(controller.signal), deadline]);
-      if (!signedIn) {
-        updateAccount(null);
-        if (!required) { reveal('ready'); return; }
-        window.location.replace(login.href);
-        return;
-      }
-      await domReady;
-      if (originalNodes) document.body.replaceChildren(...originalNodes);
-      const cfg = window.TBOX_CONFIG || {};
-      for (const [selector, kind, cfgKey] of [
-        ['[data-primary-download], [data-account-download="installer"]', 'installer', 'PRIMARY_DOWNLOAD'],
-        ['[data-portable-download], [data-account-download="portable"]', 'portable', 'PORTABLE_URL']
-      ]) {
-        const targetHref = (typeof cfg[cfgKey] === 'string' && cfg[cfgKey].startsWith('https://'))
-          ? cfg[cfgKey]
-          : (api + '/account/download?kind=' + kind);
-        document.querySelectorAll(selector).forEach(link => {
-          link.href = targetHref;
+  function syncDownloadLinks() {
+    const cfg = window.TBOX_CONFIG || {};
+    for (const [selector, cfgKey] of [
+      ['[data-primary-download], [data-account-download="installer"]', 'PRIMARY_DOWNLOAD'],
+      ['[data-portable-download], [data-account-download="portable"]', 'PORTABLE_URL']
+    ]) {
+      if (typeof cfg[cfgKey] === 'string' && cfg[cfgKey].startsWith('https://')) {
+        document.querySelectorAll(selector).forEach((link) => {
+          link.href = cfg[cfgKey];
         });
       }
-      updateAccount(signedIn);
-      reveal('ready');
-    } catch (error) {
-      await failure(error.message);
-    } finally {
-      clearTimeout(timer);
-      busy = false;
     }
   }
-  window.addEventListener('pageshow', event => { if (event.persisted) void check(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) void check(); });
-  void check();
+
+  async function fetchSession() {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 5000);
+    const token = getStoredToken();
+    const headers = {};
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    try {
+      const response = await fetch(AUTH_API + '/api/auth/session', {
+        method: 'GET',
+        credentials: 'include',
+        mode: 'cors',
+        cache: 'no-store',
+        headers,
+        signal: controller.signal
+      });
+      if (response.status === 401) {
+        clearSession();
+        return null;
+      }
+      if (!response.ok) return null;
+      const data = await response.json();
+      if (data && data.authenticated && typeof data.email === 'string' && data.email.trim()) {
+        saveSession(token, data);
+        return data;
+      }
+      return null;
+    } catch (_) {
+      return null;
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
+  window.TBOX_AUTH = {
+    API: AUTH_API,
+    TOKEN_KEY,
+    getToken: getStoredToken,
+    saveSession,
+    clearSession,
+    fetchSession
+  };
+
+  async function init() {
+    root.removeAttribute('data-account-required');
+    root.style.visibility = '';
+    root.setAttribute('data-account-state', 'ready');
+    syncDownloadLinks();
+    applyAccountLinks(readCachedUser());
+    const live = await fetchSession();
+    applyAccountLinks(live);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => { void init(); }, { once: true });
+  } else {
+    void init();
+  }
 })();
-// TBOX release cache marker: 20261210-bilingual
+// TBOX decoupled auth architecture: 20261228-auth2

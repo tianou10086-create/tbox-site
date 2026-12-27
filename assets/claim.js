@@ -8,7 +8,7 @@
   history.replaceState(null,'',location.pathname);
   const token=sessionStorage.getItem(key);
   const login=document.getElementById('login');
-  login.href=api+'/account?return_to='+encodeURIComponent('https://tboxapp.top/claim.html');
+  login.href='account.html?return_to='+encodeURIComponent('https://tboxapp.top/claim.html');
   async function init(){
     if(!token){status.textContent='此页面缺少有效领取凭证，请重新打开代理发送的完整链接。';return;}
     const r=await fetch(api+'/account/api/session',{credentials:'include'});
@@ -24,7 +24,7 @@
     try{const r=await fetch(api+'/account/api/reseller/claim',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,expected_account_id:expectedAccountId})});
       const data=await r.json();if(!r.ok)throw Error(data.detail||'领取失败');
       sessionStorage.removeItem(key);status.textContent='领取成功。请进入官网账户中心查看权益，再按桌面端原流程激活使用。';claim.hidden=true;
-      login.textContent='查看我的会员';login.href=api+'/account';login.hidden=false;
+      login.textContent='查看我的会员';login.href='account.html';login.hidden=false;
     }catch(e){status.textContent=e.message;claim.disabled=false;}
   };
   init().catch(e=>status.textContent=e.message);
