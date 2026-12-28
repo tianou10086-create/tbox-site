@@ -279,12 +279,12 @@
           <span data-i18n="fact1_v">强制要求至少 8 位及以上（支持 8–128 位），采用 PBKDF2-SHA256 加随机盐存储，随时可在线修改或通过邮箱重置。</span>
         </li>
         <li>
-          <strong data-i18n="fact2_k">忘记密码找回</strong>
-          <span data-i18n="fact2_v">支持向注册邮箱发送 6 位单次验证码（10 分钟内有效），无需联系人工即可直接重设新密码并自动登录。</span>
+          <strong data-i18n="fact2_k">网页端唯一重置入口</strong>
+          <span data-i18n="fact2_v">支持向注册邮箱发送 6 位单次验证码（10 分钟内有效）重设密码；桌面软件端不提供密码重置，修改后网页版与桌面端自动同步。</span>
         </li>
         <li>
-          <strong data-i18n="fact3_k">界面与接口分离</strong>
-          <span data-i18n="fact3_v">官网界面托管在 <code>tboxapp.top</code>，认证接口独立运行在 <code>auth.tboxapp.top</code>（Cloudflare 全球边缘），互不混杂。</span>
+          <strong data-i18n="fact3_k">网页与桌面端同步</strong>
+          <span data-i18n="fact3_v">网页版 <code>tboxapp.top</code> 与 Windows 桌面版（v0.2.3）共用同一云端账号库，以网页版为准；界面与认证接口完全分离，互不混杂。</span>
         </li>
       </ul>
     </div>
@@ -469,8 +469,8 @@
       page_title: 'TBOX Account',
       page_lead: 'Sign in, register, or reset a forgotten password directly on tboxapp.top—never redirected to a raw API subdomain.',
       fact1_k: 'Password Policy', fact1_v: 'Requires at least 8 characters (8–128). Hashed with PBKDF2-SHA256 and per-user random salt.',
-      fact2_k: 'Password Reset', fact2_v: 'Send a one-time 6-digit email verification code (valid 10 minutes) to set a new password anytime.',
-      fact3_k: 'Clean Separation', fact3_v: 'Account UI lives on tboxapp.top; JSON authentication runs independently on auth.tboxapp.top.',
+      fact2_k: 'Web-Only Reset', fact2_v: 'Reset your password exclusively here via a 6-digit email code (10 min); changes sync immediately to the Windows desktop app.',
+      fact3_k: 'Web & Desktop Sync', fact3_v: 'Web (tboxapp.top) and Windows Desktop (v0.2.3) share the same cloud account database with Web as the source of truth.',
       tab_login: 'Sign in', tab_register: 'Create account',
       lbl_email: 'Email', lbl_password: 'Password', lbl_new_password: 'New password',
       lbl_confirm: 'Confirm password', lbl_current_pw: 'Current password', lbl_new_pw: 'New password',
