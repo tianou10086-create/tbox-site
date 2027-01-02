@@ -335,13 +335,12 @@
     const wxMime = order.wechat_image_mime || order.image_mime || 'image/png';
     const aliB64 = order.alipay_qrcode_base64 || '';
     const aliMime = order.alipay_image_mime || 'image/jpeg';
-    const isOperatingDual = order.payment_channel === 'free_receipt' && wxB64 && ['image/png', 'image/jpeg'].includes(wxMime);
+    const hasWx = Boolean(wxB64 && ['image/png', 'image/jpeg'].includes(wxMime));
+    const hasAlipay = Boolean(aliB64 && ['image/png', 'image/jpeg'].includes(aliMime));
+    const isOperatingFree = order.payment_channel === 'free_receipt' && (hasAlipay || hasWx);
 
-    if (allowQr && isOperatingDual) {
-      const hasAlipay = Boolean(aliB64 && ['image/png', 'image/jpeg'].includes(aliMime));
-      if (!hasAlipay) selectedPayChannel = 'wechat';
-
-      if (hasAlipay) {
+    if (allowQr && isOperatingFree) {
+      if (hasAlipay && hasWx) {
         const tabs = document.createElement('div');
         tabs.className = 'checkout-dialog__paytabs';
         tabs.setAttribute('role', 'tablist');
@@ -374,25 +373,29 @@
           image.src = isAli
             ? ('data:' + aliMime + ';base64,' + aliB64)
             : ('data:' + wxMime + ';base64,' + wxB64);
-          image.alt = isAli ? '支付宝官方经营收款码' : '微信支付官方经营收款码';
+          image.alt = isAli ? '支付宝官方经营收款码（提示盒·经营）' : '微信支付官方经营收款码';
           if (typeof onChannelChange === 'function') onChannelChange(ch);
         };
 
         wxTab.addEventListener('click', () => applyChannel('wechat'));
         aliTab.addEventListener('click', () => applyChannel('alipay'));
         image.addEventListener('click', () => openQrZoom(image.src, image.alt));
-        applyChannel(selectedPayChannel === 'alipay' ? 'alipay' : 'wechat');
+        applyChannel(selectedPayChannel === 'wechat' ? 'wechat' : 'alipay');
         return true;
       }
 
+      const useAli = hasAlipay;
+      selectedPayChannel = useAli ? 'alipay' : 'wechat';
       const image = document.createElement('img');
       image.className = 'checkout-dialog__qr checkout-dialog__qr--operating';
-      image.alt = '微信支付经营收款码';
+      image.alt = useAli ? '支付宝官方经营收款码（提示盒·经营）' : '微信支付经营收款码';
       image.title = '点击可放大查看收款码';
-      image.src = 'data:' + wxMime + ';base64,' + wxB64;
+      image.src = useAli
+        ? ('data:' + aliMime + ';base64,' + aliB64)
+        : ('data:' + wxMime + ';base64,' + wxB64);
       image.addEventListener('click', () => openQrZoom(image.src, image.alt));
       content.append(image);
-      if (typeof onChannelChange === 'function') onChannelChange('wechat');
+      if (typeof onChannelChange === 'function') onChannelChange(selectedPayChannel);
       return true;
     }
 
@@ -463,8 +466,8 @@
     input.type = 'text';
     input.dataset.claimInput = '1';
     input.placeholder = selectedPayChannel === 'alipay'
-      ? '付款后粘贴支付宝账单 28 位订单号，1 秒自动开通'
-      : '付款后粘贴微信账单 28 位交易单号，1 秒自动开通';
+      ? '付款后粘贴支付宝账单 28 位订单号提交核验'
+      : '付款后粘贴微信账单 28 位交易单号提交核验';
     input.maxLength = 200;
 
     const btnRow = document.createElement('div');
@@ -489,7 +492,7 @@
     const doSubmit = async () => {
       const ref = input.value.trim();
       if (ref.length < 4) {
-        statusEl.textContent = '请在手机微信或支付宝账单详情点「复制交易单号」，粘贴完整 28 位单号即可秒开通。';
+        statusEl.textContent = '请在手机支付宝账单详情点「复制订单号」，粘贴完整 28 位订单号提交即可。';
         return;
       }
       btn.disabled = true;
@@ -672,8 +675,8 @@
       const updateChannelHint = (ch) => {
         if (isFreeReceipt) {
           hint.textContent = ch === 'alipay'
-            ? '1. 支付宝扫码（支持花呗/信用卡/分期）严格按实付金额 ' + money(payCents) + ' 付款（商户：提示盒·经营） → 2. 粘贴账单 28 位订单号提交，自动核对并即时通知站长开通云时长（免配 API Key）。'
-            : '1. 微信扫码严格按实付金额 ' + money(payCents) + ' 付款（商户：财富广场烟酒店） → 2. 粘贴账单 28 位交易单号提交，自动核对并即时通知站长开通云时长（免配 API Key）。';
+            ? '1. 支付宝扫码（支持花呗/信用卡/分期）严格按实付金额 ' + money(payCents) + ' 付款（商户：提示盒·经营） → 2. 粘贴支付宝账单 28 位订单号提交，监听在线时数秒内自动到账，离线时站长核对后立即开通（免配 API Key）。'
+            : '1. 微信扫码严格按实付金额 ' + money(payCents) + ' 付款 → 2. 粘贴微信账单 28 位交易单号提交核验（免配 API Key）。';
           if (claimInputEl) {
             claimInputEl.placeholder = ch === 'alipay'
               ? '付款后粘贴支付宝账单 28 位订单号提交核验'
@@ -841,7 +844,7 @@
     } else if (effectiveStatus === 'paid') {
       clearSkuSessionKey(resolvedSku);
       titleEl.textContent = titleFor(resolvedSku) + ' · 已到账';
-      statusEl.textContent = '付款已核验！进入账户中心点击一次「激活并加入时长池」，同一账号登录电脑端 TBOX 即可立刻开始使用。';
+      statusEl.textContent = '付款已核验到账！云时长已自动充入你的账户，现在打开电脑端 TBOX 登录同一账号即可直接开始计时使用（无需配置 API Key）。';
       if (order.authorization_code) {
         const codeBox = document.createElement('input');
         codeBox.readOnly = true;
@@ -911,7 +914,7 @@
     const account = document.createElement('a');
     account.className = effectiveStatus === 'paid' ? 'button checkout-dialog__link' : 'checkout-dialog__account';
     account.href = 'account.html';
-    account.textContent = effectiveStatus === 'paid' ? '去账户中心激活并使用' : '去账户中心管理全部订单';
+    account.textContent = effectiveStatus === 'paid' ? '去账户中心查看云时长余额' : '去账户中心管理全部订单';
     content.append(account);
   }
 
