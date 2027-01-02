@@ -12,13 +12,14 @@
   let activeOrder = null;
   let cachedConfig = null;
   let serverCancelUnsupported = false;
-  let selectedPayChannel = 'wechat';
+  let selectedPayChannel = 'alipay';
   const recentRefreshAt = new Map();
 
   async function api(path, init = {}) {
     const ctrl = new AbortController();
     const timer = window.setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
     try {
+      const tok = (window.TBOX_AUTH && window.TBOX_AUTH.getToken()) || '';
       const response = await fetch(API + path, {
         credentials: 'include',
         mode: 'cors',
@@ -26,6 +27,7 @@
         signal: ctrl.signal,
         ...init,
         headers: {
+          ...(tok ? { Authorization: 'Bearer ' + tok } : {}),
           ...(init.body ? { 'Content-Type': 'application/json' } : {}),
           ...(init.headers || {})
         }
@@ -344,17 +346,17 @@
         tabs.className = 'checkout-dialog__paytabs';
         tabs.setAttribute('role', 'tablist');
 
-        const wxTab = document.createElement('button');
-        wxTab.type = 'button';
-        wxTab.className = 'checkout-dialog__paytab checkout-dialog__paytab--wechat';
-        wxTab.textContent = '微信扫码支付（推荐）';
-
         const aliTab = document.createElement('button');
         aliTab.type = 'button';
         aliTab.className = 'checkout-dialog__paytab checkout-dialog__paytab--alipay';
-        aliTab.textContent = '支付宝（支持花呗）';
+        aliTab.textContent = '支付宝（支持花呗 · 推荐）';
 
-        tabs.append(wxTab, aliTab);
+        const wxTab = document.createElement('button');
+        wxTab.type = 'button';
+        wxTab.className = 'checkout-dialog__paytab checkout-dialog__paytab--wechat';
+        wxTab.textContent = '微信经营码';
+
+        tabs.append(aliTab, wxTab);
         content.append(tabs);
 
         const image = document.createElement('img');
@@ -670,12 +672,12 @@
       const updateChannelHint = (ch) => {
         if (isFreeReceipt) {
           hint.textContent = ch === 'alipay'
-            ? '1. 支付宝扫码（支持花呗/信用卡）付 ' + money(payCents) + '（商户：提示盒） → 2. 复制账单 28 位订单号粘贴提交，1 秒自动发卡。'
-            : '1. 微信扫码付 ' + money(payCents) + '（商户：财富广场烟酒店） → 2. 复制账单 28 位交易单号粘贴提交，1 秒自动发卡。';
+            ? '1. 支付宝扫码（支持花呗/信用卡/分期）严格按实付金额 ' + money(payCents) + ' 付款（商户：提示盒·经营） → 2. 粘贴账单 28 位订单号提交，自动核对并即时通知站长开通云时长（免配 API Key）。'
+            : '1. 微信扫码严格按实付金额 ' + money(payCents) + ' 付款（商户：财富广场烟酒店） → 2. 粘贴账单 28 位交易单号提交，自动核对并即时通知站长开通云时长（免配 API Key）。';
           if (claimInputEl) {
             claimInputEl.placeholder = ch === 'alipay'
-              ? '付款后粘贴支付宝账单 28 位订单号，1 秒自动开通'
-              : '付款后粘贴微信账单 28 位交易单号，1 秒自动开通';
+              ? '付款后粘贴支付宝账单 28 位订单号提交核验'
+              : '付款后粘贴微信账单 28 位交易单号提交核验';
           }
         }
       };
@@ -725,10 +727,10 @@
     } else if (effectiveStatus === 'pending_review') {
       const waitMsg = document.createElement('p');
       waitMsg.className = 'checkout-dialog__hint';
-      waitMsg.textContent = '已登记你的付款单号，系统正在核对收款流水并自动发放时长授权（每 4 秒自动刷新，请勿重复扫码付款）。';
+      waitMsg.textContent = '已登记你的付款单号并即时推送站长核验（每 4 秒自动刷新，到账后时长自动充入账户，请勿重复扫码）。如超过 2 分钟未到账，请凭订单号联系 2140907328@qq.com 极速核对。';
       content.append(waitMsg);
       appendReceiptClaimForm(content, resolvedSku, order, statusEl, options);
-      statusEl.textContent = '核对到账中（单号 ' + order.id + '），确认后将自动显示授权码…';
+      statusEl.textContent = '核对到账中（单号 ' + order.id + '），确认后将自动充入云时长余额…';
     } else if (effectiveStatus === 'expired') {
       stopPolling();
       clearSkuSessionKey(resolvedSku);
