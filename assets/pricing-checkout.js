@@ -407,6 +407,19 @@
       content.append(image);
       return true;
     }
+    if (allowQr && order.qr_url) {
+      const generated = makeQrDataUrl(order.qr_url);
+      if (generated) {
+        const image = document.createElement('img');
+        image.className = 'checkout-dialog__qr';
+        image.alt = order.payment_channel === 'alipay_f2f' ? '支付宝官方当面付动态收款码' : '官方动态支付二维码';
+        image.title = '点击可放大查看收款码';
+        image.src = generated;
+        image.addEventListener('click', () => openQrZoom(image.src, image.alt));
+        content.append(image);
+        return true;
+      }
+    }
     if (allowQr && cashier) {
       const generated = makeQrDataUrl(cashier);
       if (generated) {
@@ -688,11 +701,15 @@
       const hasQr = appendQrBlock(content, order, cashier, true, updateChannelHint);
       if (hasQr) {
         if (!isFreeReceipt) {
-          hint.textContent = order.native_qr
-            ? '打开手机微信「扫一扫」识别上方原生收款码，输入实付金额 ' + money(payCents) + ' 即可付款。'
+          hint.textContent = order.payment_channel === 'alipay_f2f'
+            ? '支付宝官方纯云端通道：扫一扫上方动态二维码直接付款 ' + money(payCents) + '（无需手填金额，付完 1~3 秒全自动充入云时长，免配 API Key）。'
+            : order.payment_channel === 'ltzf'
+            ? '官方直清纯云端通道：扫一扫上方动态二维码直接付款 ' + money(payCents) + '（无需手填金额，付完 1~3 秒全自动充入云时长，免配 API Key）。'
+            : order.native_qr
+            ? '打开手机扫一扫识别上方原生收款码，付款 ' + money(payCents) + ' 即可自动开通。'
             : order.qrcode_base64
-            ? '请用微信或支付宝扫一扫上方二维码完成支付，金额以 ' + money(payCents) + ' 为准。'
-            : '用手机微信 / 支付宝扫一扫上方二维码即可支付。';
+            ? '请扫一扫上方二维码完成支付，金额以 ' + money(payCents) + ' 为准。'
+            : '用手机扫一扫上方二维码即可支付。';
         }
         content.append(hint);
       }
