@@ -30,3 +30,25 @@ body.launch .pass-preview .offer-card{min-height:410px;}
 }
 
 .checkout-dialog{width:min(460px,calc(100% - 28px));padding:0;border:0;border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 26px 90px rgba(6,31,22,.3)}.checkout-dialog::backdrop{background:rgba(3,22,16,.68)}.checkout-dialog__shell{position:relative;padding:0}.checkout-dialog__body{display:grid;justify-items:center;gap:12px;padding:28px 28px 26px;text-align:center}.checkout-dialog__close{position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:24px;line-height:1;cursor:pointer}.checkout-dialog__close:hover,.checkout-dialog__close:focus-visible{background:#edf2e9;color:var(--ink)}.checkout-dialog__eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.checkout-dialog h2{font-size:28px;line-height:1.15}.checkout-dialog__content{display:grid;justify-items:center;gap:10px;width:100%}.checkout-dialog__amount{margin:0;color:var(--deep);font-size:31px;font-weight:800;font-variant-numeric:tabular-nums}.checkout-dialog__qr{display:block;width:min(280px,76vw);height:auto;aspect-ratio:1;border:10px solid #fff;background:#fff;box-shadow:0 6px 20px rgba(23,53,44,.12);image-rendering:auto}.checkout-dialog__hint,.checkout-dialog__status{margin:0;color:var(--muted);font-size:14px;line-height:1.6}.checkout-dialog__status{max-width:34ch}.checkout-dialog__link{display:inline-flex;align-items:center;justify-content:center;min-width:190px}.checkout-dialog__refresh{border:1px solid var(--line);border-radius:8px;padding:9px 15px;background:#f0f4ec;color:var(--ink);font:inherit;font-size:14px;font-weight:750;cursor:pointer}.checkout-dialog__refresh:hover,.checkout-dialog__refresh:focus-visible{background:#e4eddf}.checkout-dialog__account{color:var(--green);font-size:14px;text-underline-offset:3px}.checkout-dialog__paytabs{display:inline-grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;width:min(320px,100%);border-radius:999px;background:#edf1e8;border:1px solid #d4dcd0;box-sizing:border-box}.checkout-dialog__paytab{border:0;border-radius:999px;padding:7px 10px;background:transparent;color:#495e52;font:inherit;font-size:13px;font-weight:650;cursor:pointer;white-space:nowrap}.checkout-dialog__paytab--wechat.is-active{background:#07c160;color:#fff;box-shadow:0 3px 10px rgba(7,193,96,.28)}.checkout-dialog__paytab--alipay.is-active{background:#1677ff;color:#fff;box-shadow:0 3px 10px rgba(22,119,255,.28)}.checkout-dialog__qr.checkout-dialog__qr--operating{width:min(276px,76vw);max-height:318px;height:auto;aspect-ratio:auto;object-fit:contain;border:6px solid #fff;border-radius:14px;cursor:zoom-in}
+
+/* 1-second pure-cloud Afdian auto-delivery banner */
+body.launch .pass-preview .auto-delivery-banner{margin:24px clamp(20px,3.5vw,52px) 0;padding:22px 26px;border-radius:16px;background:linear-gradient(135deg,#12392e 0%,#1a5640 100%);color:#f6fced;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:center;box-shadow:0 14px 36px rgba(18,57,46,.16)}
+body.launch .pass-preview .auto-delivery-badge{display:inline-block;padding:4px 10px;border-radius:999px;background:#d7edb5;color:#12392e;font-size:12px;font-weight:800;letter-spacing:.02em;margin-bottom:10px}
+body.launch .pass-preview .auto-delivery-copy h2{font-size:clamp(20px,2.2vw,26px);line-height:1.28;color:#fff}
+body.launch .pass-preview .auto-delivery-copy p{margin-top:8px;font-size:14px;line-height:1.65;color:#dcece0;max-width:62ch}
+body.launch .pass-preview .auto-delivery-copy strong{color:#fff}
+body.launch .pass-preview .auto-delivery-actions{display:grid;justify-items:end;gap:7px}
+body.launch .pass-preview .auto-delivery-cta{display:inline-flex;align-items:center;justify-content:center;padding:12px 22px;border-radius:10px;background:#e0f0bf;color:#12392e;font-size:15px;font-weight:800;text-decoration:none;white-space:nowrap;transition:transform .16s ease,background .16s ease}
+body.launch .pass-preview .auto-delivery-cta:hover,body.launch .pass-preview .auto-delivery-cta:focus-visible{background:#ccf09a;transform:translateY(-1px)}
+body.launch .pass-preview .auto-delivery-sub{font-size:12px;color:#c1dbca}
+body.launch .pass-preview .price-jump-primary{font-weight:800!important;color:#0c6e4e!important}
+.checkout-dialog__afdian{display:block;width:100%;padding:11px 14px;border-radius:10px;background:#12392e;color:#e8f6cc;text-align:center;text-decoration:none;font-size:14px;font-weight:750;transition:background .16s ease}
+.checkout-dialog__afdian:hover,.checkout-dialog__afdian:focus-visible{background:#0b2a21;color:#fff}
+@media(max-width:820px){
+  body.launch .pass-preview .auto-delivery-banner{margin-inline:clamp(18px,4vw,28px);grid-template-columns:1fr;gap:14px;padding:18px 20px}
+  body.launch .pass-preview .auto-delivery-actions{justify-items:start}
+}
+@media(max-width:560px){
+  body.launch .pass-preview .auto-delivery-banner{margin-inline:18px}
+  body.launch .pass-preview .auto-delivery-cta{width:100%}
+}

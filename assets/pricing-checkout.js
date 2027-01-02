@@ -3,6 +3,7 @@
 
   const API = 'https://api.tboxapp.top';
   const AUTH_API = 'https://auth.tboxapp.top';
+  const DEFAULT_AFDIAN_SHOP_URL = 'https://ifdian.net/item/40dc62c006b611f2bb7c52540083324c';
   const pendingKey = 'tbox-pending-checkout-sku';
   const LIVE_STATUSES = ['pending', 'paid_awaiting_stock', 'payment_unknown', 'pending_review'];
   const REQUEST_TIMEOUT_MS = 12000;
@@ -715,6 +716,14 @@
       }
       if (cashier) appendCashierExtras(content, cashier);
       if (isFreeReceipt) {
+        const afdianUrl = (cachedConfig && cachedConfig.afdian_shop_url) || DEFAULT_AFDIAN_SHOP_URL;
+        const afdianBtn = document.createElement('a');
+        afdianBtn.className = 'checkout-dialog__afdian';
+        afdianBtn.href = afdianUrl;
+        afdianBtn.target = '_blank';
+        afdianBtn.rel = 'noopener';
+        afdianBtn.textContent = '支持微信 / 支付宝 · 1 秒纯云端全自动直充（爱发电）↗';
+        content.append(afdianBtn);
         claimInputEl = appendReceiptClaimForm(content, resolvedSku, order, statusEl, options);
       }
 
