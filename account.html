@@ -211,6 +211,37 @@
     font-size: 12px;
     font-weight: 650;
   }
+  .cloud-quota-box {
+    margin: 0 0 18px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: var(--ed-soft);
+    border: 1px solid var(--ed-line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .cloud-quota-title {
+    margin: 0 0 4px;
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--ed-action);
+  }
+  .cloud-quota-val {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ed-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .cloud-quota-sub {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--ed-muted);
+    line-height: 1.5;
+  }
   .profile-email {
     margin: 0;
     font-size: 20px;
@@ -386,6 +417,15 @@
             <p class="profile-meta" id="profile-meta"></p>
           </div>
           <span class="profile-badge" id="profile-role">已登录</span>
+        </div>
+
+        <div class="cloud-quota-box" id="cloud-quota-box">
+          <div>
+            <p class="cloud-quota-title" id="cloud-quota-title">云端免 API 活跃时长余额</p>
+            <p class="cloud-quota-val" id="cloud-quota-val">--</p>
+            <p class="cloud-quota-sub" id="cloud-quota-sub">与桌面端实时同步 · 仅在实际使用时按秒计费，关闭软件立刻停表，免填 API 密钥。</p>
+          </div>
+          <a class="button hidden" id="owner-console-btn" href="https://api.tboxapp.top/admin" target="_blank" rel="noopener">打开云端老板控制台 ↗</a>
         </div>
 
         <div class="profile-actions">
@@ -621,6 +661,28 @@
       ? { owner: 'Owner', admin: 'Admin', user: 'Member' }
       : { owner: '管理员 / 创始人', admin: '管理员', user: '标准账户' };
     $('profile-role').textContent = roleMap[user.role] || roleMap.user;
+    const remSec = Number(user.remaining_seconds || 0);
+    const remMin = Math.floor(remSec / 60);
+    const remRemSec = remSec % 60;
+    $('cloud-quota-title').textContent = isEn ? 'Cloud Active Time (No API Key Needed)' : '云端免 API 活跃时长余额';
+    if (remSec > 0) {
+      $('cloud-quota-val').textContent = isEn
+        ? `${remMin} min${remRemSec ? ' ' + remRemSec + 's' : ''}`
+        : `${remMin} 分钟${remRemSec ? ' ' + remRemSec + ' 秒' : ''}`;
+      $('cloud-quota-sub').textContent = isEn
+        ? 'Synced live with TBOX Desktop v0.2.4. Metered only while active; stops immediately on close.'
+        : '已与桌面端 v0.2.4 实时同步 · 打开软件登录即可免填 API 密钥使用，关闭软件立刻停表。';
+    } else {
+      $('cloud-quota-val').textContent = isEn ? '0 min (BYOK mode available)' : '0 分钟（可用自备接口或联系开通试用）';
+      $('cloud-quota-sub').textContent = isEn
+        ? 'Ask the owner for trial time or configure your own API key in TBOX Desktop.'
+        : '未分配云端时长时仍可使用自备 API 密钥；老板发放试用时长后此处与桌面端秒级同步。';
+    }
+    const ownerBtn = $('owner-console-btn');
+    if (ownerBtn) {
+      ownerBtn.classList.toggle('hidden', user.role !== 'owner');
+      ownerBtn.textContent = isEn ? 'Open Owner Console ↗' : '打开云端老板控制台 ↗';
+    }
     $('profile-meta').textContent = (isEn ? 'Account ID: ' : '账户编号：') + (user.account_id || '') +
       (user.updated_at ? (isEn ? ' · Updated ' : ' · 密码更新于 ') + user.updated_at.slice(0, 10) : '');
     if (bannerMsg) setMsg($('chg-msg'), bannerMsg, 'ok');
